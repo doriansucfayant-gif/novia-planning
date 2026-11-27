@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>NovIA Planning</title>
+<title>NovIA</title>
 <meta name="theme-color" content="#FFF6E4">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" href="favicon.png">
@@ -11,37 +11,101 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="NovIA">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@600;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@500;600;800&display=swap" rel="stylesheet">
 <style>
-  * { box-sizing: border-box; }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
   [hidden] { display: none !important; }
-  html, body { margin: 0; height: 100%; background: #FFF6E4; font-family: 'Montserrat', Arial, sans-serif; }
-  body { display: flex; flex-direction: column; height: 100dvh; padding-top: env(safe-area-inset-top); }
+  html, body { margin: 0; height: 100%; background: #FFF6E4; color: #000; font-family: 'Montserrat', Arial, sans-serif; }
+  body { height: 100dvh; padding-top: env(safe-area-inset-top); }
+  .view { height: 100%; display: flex; flex-direction: column; }
+
+  /* Bandeau d'installation */
   #banner { display: flex; align-items: center; gap: 12px; padding: 10px 14px; background: #2E2545; color: #FFF6E4; }
   #banner img { width: 40px; height: 40px; border-radius: 10px; }
   #banner p { margin: 0; flex: 1; font-size: 14px; font-weight: 600; line-height: 1.3; }
   #install { background: #C8F25A; color: #000; border: 0; border-radius: 999px; padding: 10px 16px; font: 800 14px 'Montserrat', sans-serif; cursor: pointer; }
   #dismiss { background: none; border: 0; color: #FFF6E4; font-size: 24px; cursor: pointer; padding: 0 4px; }
-  iframe { flex: 1; width: 100%; border: 0; display: block; }
 
+  /* Accueil */
+  .home { flex: 1; overflow: auto; display: flex; flex-direction: column; align-items: center; padding: 48px 20px 32px; }
+  .home img.logo { width: 120px; height: 120px; }
+  .home h1 { margin: 18px 0 4px; font-size: 34px; font-weight: 800; }
+  .home h1 span { color: #6A4BFF; }
+  .home .tagline { margin: 0 0 36px; color: #6B6757; font-size: 17px; font-weight: 500; text-align: center; }
+  .menu { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 18px; width: 100%; max-width: 720px; }
+  .tile { display: flex; align-items: center; gap: 18px; padding: 24px; border-radius: 20px; background: #FFFFFF;
+          border: 2px solid #EADFC8; border-left: 10px solid var(--c); text-decoration: none; color: #000;
+          transition: transform .12s, box-shadow .12s; }
+  .tile:hover { transform: translateY(-2px); box-shadow: 0 8px 24px rgba(46, 37, 69, .12); }
+  .tile .icon { width: 64px; height: 64px; border-radius: 16px; background: var(--c); display: grid; place-items: center; flex: none; }
+  .tile b { display: block; font-size: 22px; font-weight: 800; margin-bottom: 4px; }
+  .tile .desc { display: block; font-size: 15px; color: #6B6757; font-weight: 500; }
+
+  /* Interface d'une appli */
+  .topbar { display: flex; align-items: center; gap: 12px; padding: 8px 14px; background: #FFF6E4; border-bottom: 2px solid #EADFC8; }
+  .back { display: inline-flex; align-items: center; gap: 6px; background: #2E2545; color: #FFF6E4; text-decoration: none;
+          border-radius: 999px; padding: 8px 16px; font-weight: 800; font-size: 14px; }
+  .topbar strong { font-size: 16px; font-weight: 800; }
+  #frames { flex: 1; position: relative; }
+  #frames iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+
+  /* Aide iPhone */
   #ios { position: fixed; inset: 0; background: rgba(0,0,0,.55); display: flex; align-items: flex-end; z-index: 10; }
   #ios .sheet { background: #FFF6E4; width: 100%; border-radius: 20px 20px 0 0; padding: 24px 22px calc(28px + env(safe-area-inset-bottom)); }
   #ios h2 { margin: 0 0 16px; font-size: 22px; font-weight: 800; }
   #ios ol { margin: 0 0 20px; padding-left: 22px; font-size: 17px; line-height: 1.9; font-weight: 600; }
   #ios svg { vertical-align: -4px; }
   #ios button { width: 100%; background: #2E2545; color: #FFF6E4; border: 0; border-radius: 12px; padding: 14px; font: 800 16px 'Montserrat', sans-serif; }
+
+  @media (max-width: 600px) {
+    .home { padding-top: 32px; }
+    .home img.logo { width: 96px; height: 96px; }
+    .home h1 { font-size: 28px; }
+    .tile { padding: 20px; }
+  }
 </style>
 </head>
 <body>
-  <div id="banner" hidden>
-    <img src="icon-192.png" alt="">
-    <p>Installe l'application NovIA Planning sur ton téléphone</p>
-    <button id="install">Installer</button>
-    <button id="dismiss" aria-label="Fermer">×</button>
+
+  <!-- ACCUEIL -->
+  <div id="home" class="view">
+    <div id="banner" hidden>
+      <img src="icon-192.png" alt="">
+      <p>Installe l'application NovIA sur ton appareil</p>
+      <button id="install">Installer</button>
+      <button id="dismiss" aria-label="Fermer">×</button>
+    </div>
+    <div class="home">
+      <img class="logo" src="logo.png" alt="Logo NovIA">
+      <h1>Nov<span>IA</span></h1>
+      <p class="tagline">L'espace des pôles de l'association</p>
+      <nav class="menu">
+        <a class="tile" href="#planning" style="--c:#6A4BFF">
+          <span class="icon">
+            <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#FFF6E4" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="3"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>
+          </span>
+          <span><b>Planning</b><span class="desc">Les événements de tous les pôles</span></span>
+        </a>
+        <a class="tile" href="#reunions" style="--c:#C8F25A">
+          <span class="icon">
+            <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#000" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.6-3.5 3.3-5.5 6.5-5.5s5.9 2 6.5 5.5"/><circle cx="17" cy="9" r="2.5"/><path d="M17 14.5c2.4 0 4 1.6 4.5 4.5"/></svg>
+          </span>
+          <span><b>Réunions</b><span class="desc">Trouver un créneau commun</span></span>
+        </a>
+      </nav>
+    </div>
   </div>
 
-  <iframe id="app" title="NovIA Planning"></iframe>
+  <!-- INTERFACE D'UNE APPLI (Planning ou Réunions) -->
+  <div id="app" class="view" hidden>
+    <div class="topbar">
+      <a class="back" href="#">← Accueil</a>
+      <strong id="app-title"></strong>
+    </div>
+    <div id="frames"></div>
+  </div>
 
+  <!-- AIDE INSTALLATION IPHONE -->
   <div id="ios" hidden>
     <div class="sheet">
       <h2>Installer sur iPhone</h2>
@@ -58,17 +122,50 @@
   </div>
 
 <script>
-// URL de déploiement de ton application Apps Script (se termine par /exec)
-const APP_URL = 'https://script.google.com/macros/s/AKfycbxvk1QKBorFkdrSgwAZeI6Jh5fc8RQ0FTMzqqUEOYwR3-uaRHlUiflC8tF6qeG8_oZv/exec';
+// Les interfaces de l'application : une entrée = une tuile de l'accueil
+const APPS = {
+  planning: {
+    title: 'Planning',
+    url: 'https://script.google.com/macros/s/AKfycbxvk1QKBorFkdrSgwAZeI6Jh5fc8RQ0FTMzqqUEOYwR3-uaRHlUiflC8tF6qeG8_oZv/exec',
+  },
+  reunions: {
+    title: 'Réunions',
+    url: 'https://script.google.com/macros/s/AKfycbyfPAOTgC3_iqN5AClDcce0zqcic3ZmzUWRQlktZDm_ypHz_mHishXm-wBoChZyAK03/exec',
+  },
+};
 
-if (!/^https:\/\/script\.google\.com\/.+\/exec$/.test(APP_URL)) {
-  document.body.textContent = 'Configuration manquante : renseigne APP_URL dans index.html.';
-  throw new Error('APP_URL non configurée');
+/* ---------- Navigation ---------- */
+const frames = {};
+const startQuery = {};
+
+// Lien de partage d'un événement (?event=…&t=…) → ouvre directement le Planning
+// Lien vers un pôle des réunions (?pole=…) → ouvre directement les Réunions
+const params = new URLSearchParams(location.search);
+if (params.has('event')) startQuery.planning = location.search;
+if (params.has('pole')) startQuery.reunions = location.search;
+const startApp = Object.keys(startQuery)[0];
+if (startApp) history.replaceState(null, '', location.pathname + '#' + startApp);
+
+function route() {
+  const key = location.hash.slice(1);
+  const app = APPS[key];
+  document.getElementById('home').hidden = !!app;
+  document.getElementById('app').hidden = !app;
+  if (!app) return;
+  document.getElementById('app-title').textContent = app.title;
+  if (!frames[key]) { // chargée une seule fois, puis gardée en mémoire
+    const frame = document.createElement('iframe');
+    frame.title = 'NovIA ' + app.title;
+    frame.src = app.url + (startQuery[key] || '');
+    document.getElementById('frames').append(frame);
+    frames[key] = frame;
+  }
+  Object.keys(frames).forEach(k => frames[k].hidden = k !== key);
 }
+window.addEventListener('hashchange', route);
+route();
 
-// Transmet les liens de partage (?event=…&t=…) au planning
-document.getElementById('app').src = APP_URL + location.search;
-
+/* ---------- Installation ---------- */
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js');
 
 const banner = document.getElementById('banner');
@@ -79,15 +176,12 @@ let deferredPrompt = null;
 
 function showBanner() { if (!installed && !dismissed) banner.hidden = false; }
 
-// Android / ordinateur : le navigateur fournit l'invite d'installation
 window.addEventListener('beforeinstallprompt', event => {
   event.preventDefault();
   deferredPrompt = event;
   showBanner();
 });
 window.addEventListener('appinstalled', () => banner.hidden = true);
-
-// iPhone / iPad : pas d'invite automatique, on affiche les étapes
 if (isIos) showBanner();
 
 document.getElementById('install').onclick = () => {
