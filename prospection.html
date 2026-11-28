@@ -3,80 +3,95 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#14121F">
+<meta name="theme-color" content="#FFF6E4">
 <title>Prospection finance · NovIA</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@500;600;800&display=swap" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.js"></script>
 <style>
+  /* Même DA que l'accueil, le Planning et les Réunions : fond crème, cartes blanches, bord coloré à gauche.
+     Couleur du pôle finance : vert lime. */
   :root {
-    --fond: #0B0A12;
-    --surface: #14121F;
-    --bord: #2A2638;
-    --texte: #FFF6E4;
-    --texte-doux: #B8B2C8;
-    --violet: #8B73FF;   /* série 1 (violet NovIA éclairci pour le fond sombre) */
-    --corail: #EE5E2F;   /* série 2 */
-    --accent: #6A4BFF;
-    --lime: #C8F25A;
-    --magenta: #FF2E93;
+    --creme: #FFF6E4;
+    --blanc: #FFFFFF;
+    --bord: #EADFC8;
+    --encre: #000000;
+    --gris: #6B6757;
+    --nuit: #2E2545;
+    --lime: #C8F25A;          /* couleur du pôle finance (fonds, bordures, pastilles) */
+    --lime-fonce: #6E9A12;    /* même vert, assez foncé pour les graphiques sur fond blanc */
+    --violet: #6A4BFF;
   }
-  * { box-sizing: border-box; }
-  body {
-    margin: 0; background: var(--fond); color: var(--texte);
-    font-family: 'Montserrat', Arial, sans-serif; font-size: 15px; line-height: 1.45;
-    padding: max(16px, env(safe-area-inset-top)) 16px 40px;
-  }
-  main { max-width: 1100px; margin: 0 auto; }
-  header { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-bottom: 20px; }
-  .retour { color: var(--texte-doux); text-decoration: none; font-size: 14px; }
-  .retour:hover { color: var(--texte); }
-  h1 { font-size: 24px; font-weight: 800; margin: 6px 0 2px; }
-  h1 span { color: var(--violet); }
-  .maj { color: var(--texte-doux); font-size: 13px; }
-  button {
-    font: inherit; font-weight: 600; color: var(--texte); background: var(--accent);
-    border: 0; border-radius: 999px; padding: 10px 18px; cursor: pointer;
-  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  [hidden] { display: none !important; }
+  html, body { margin: 0; background: var(--creme); color: var(--encre); font-family: 'Montserrat', Arial, sans-serif; }
+  body { padding: 20px 16px 40px; font-size: 15px; line-height: 1.45; }
+  main { max-width: 1000px; margin: 0 auto; }
+
+  /* En-tête */
+  .entete { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; justify-content: space-between;
+            background: var(--blanc); border: 2px solid var(--bord); border-left: 10px solid var(--lime);
+            border-radius: 20px; padding: 18px 20px; margin-bottom: 18px; }
+  .titre { display: flex; align-items: center; gap: 16px; }
+  .icone { width: 56px; height: 56px; border-radius: 16px; background: var(--lime); display: grid; place-items: center; flex: none; }
+  h1 { margin: 0; font-size: 24px; font-weight: 800; }
+  .maj { color: var(--gris); font-size: 13px; font-weight: 500; margin-top: 2px; }
+  button { background: var(--nuit); color: var(--creme); border: 0; border-radius: 999px; padding: 10px 18px;
+           font: 800 14px 'Montserrat', sans-serif; cursor: pointer; }
   button:disabled { opacity: .5; cursor: wait; }
 
-  .tuiles { display: grid; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); margin-bottom: 12px; }
-  .tuile { background: var(--surface); border: 1px solid var(--bord); border-radius: 16px; padding: 16px; }
-  .tuile .valeur { font-size: 34px; font-weight: 800; line-height: 1.1; }
-  .tuile .libelle { color: var(--texte-doux); font-size: 13px; margin-top: 4px; }
-  .tuile .detail { font-size: 13px; margin-top: 6px; }
-  .tuile.forte { border-color: var(--accent); }
+  /* Chiffres */
+  .tuiles { display: grid; gap: 14px; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); margin-bottom: 14px; }
+  .tuile { background: var(--blanc); border: 2px solid var(--bord); border-left: 10px solid var(--lime); border-radius: 20px; padding: 18px; }
+  .tuile .valeur { font-size: 36px; font-weight: 800; line-height: 1.1; }
+  .tuile .libelle { color: var(--gris); font-size: 14px; font-weight: 600; margin-top: 4px; }
+  .tuile .detail { font-size: 13px; font-weight: 600; margin-top: 8px; }
+  .tuile.action { background: var(--lime); border-color: var(--lime); }
+  .tuile.action .libelle { color: var(--encre); }
+  .tuiles.petites .tuile { border-left-width: 2px; padding: 14px 16px; }
   .tuiles.petites .valeur { font-size: 24px; }
 
-  .grille { display: grid; gap: 12px; grid-template-columns: 1fr; margin-top: 12px; }
+  /* Cartes des graphiques */
+  .grille { display: grid; gap: 14px; grid-template-columns: 1fr; }
   @media (min-width: 860px) { .grille { grid-template-columns: 1fr 1fr; } .large { grid-column: 1 / -1; } }
-  .carte { background: var(--surface); border: 1px solid var(--bord); border-radius: 16px; padding: 16px; }
-  .carte h2 { font-size: 16px; font-weight: 600; margin: 0 0 2px; }
-  .carte p.sous { color: var(--texte-doux); font-size: 13px; margin: 0 0 12px; }
+  .carte { background: var(--blanc); border: 2px solid var(--bord); border-radius: 20px; padding: 18px; }
+  .carte h2 { font-size: 18px; font-weight: 800; margin: 0 0 2px; display: flex; align-items: center; gap: 10px; }
+  .carte h2::before { content: ''; width: 10px; height: 22px; border-radius: 4px; background: var(--lime); }
+  .carte p.sous { color: var(--gris); font-size: 13px; font-weight: 500; margin: 0 0 12px; }
   .graphique { position: relative; height: 280px; }
 
   table { width: 100%; border-collapse: collapse; font-size: 14px; }
-  th, td { text-align: left; padding: 8px 6px; border-bottom: 1px solid var(--bord); }
-  th { color: var(--texte-doux); font-weight: 600; font-size: 12px; text-transform: uppercase; letter-spacing: .04em; }
+  th, td { text-align: left; padding: 10px 6px; border-bottom: 2px solid var(--bord); }
+  th { color: var(--gris); font-weight: 600; font-size: 12px; text-transform: uppercase; letter-spacing: .04em; }
   th.num, td.num { text-align: right; font-variant-numeric: tabular-nums; }
-  .pastille { display: inline-block; padding: 2px 10px; border-radius: 999px; font-size: 12px; font-weight: 600; color: #0B0A12; }
-  .pastille.Répondu { background: var(--texte); }
+  td { font-weight: 500; }
+  .pastille { display: inline-block; padding: 3px 12px; border-radius: 999px; font-size: 12px; font-weight: 800; }
+  .pastille.Répondu { background: var(--creme); border: 2px solid var(--bord); }
   .pastille.Intéressé { background: var(--lime); }
-  .pastille.Partenaire { background: var(--magenta); color: var(--texte); }
-  .vide { color: var(--texte-doux); font-size: 14px; }
+  .pastille.Partenaire { background: var(--nuit); color: var(--lime); }
+  .vide { color: var(--gris); font-size: 14px; font-weight: 500; margin: 0; }
 
-  .message { background: var(--surface); border: 1px solid var(--bord); border-radius: 16px; padding: 20px; }
-  .message.erreur { border-color: var(--corail); }
-  [hidden] { display: none !important; }
+  .message { background: var(--blanc); border: 2px solid var(--bord); border-radius: 20px; padding: 20px; font-weight: 600; }
+  .message.erreur { border-left: 10px solid #FF6A3D; }
+
+  @media (max-width: 600px) {
+    body { padding: 14px 12px 32px; }
+    h1 { font-size: 20px; }
+    .tuile .valeur { font-size: 30px; }
+    .tuile.action { grid-column: 1 / -1; }  /* pleine largeur, puis les 4 autres en 2 × 2 */
+  }
 </style>
 </head>
 <body>
 <main>
-  <header>
-    <div>
-      <h1>Prospection <span>finance</span></h1>
-      <div class="maj" id="maj">Chargement…</div>
+  <header class="entete">
+    <div class="titre">
+      <span class="icone">
+        <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#000" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="M7 15l4-4 3 3 6-6"/><path d="M15 8h5v5"/></svg>
+      </span>
+      <div>
+        <h1>Prospection du pôle finance</h1>
+        <div class="maj" id="maj">Chargement…</div>
+      </div>
     </div>
     <button id="actualiser" type="button">Actualiser</button>
   </header>
@@ -86,13 +101,13 @@
 
   <div id="contenu" hidden>
     <section class="tuiles" aria-label="Chiffres clés">
-      <div class="tuile forte"><div class="valeur" id="k-trouvees">–</div><div class="libelle">entreprises trouvées</div></div>
-      <div class="tuile forte"><div class="valeur" id="k-envoyes">–</div><div class="libelle">mails envoyés</div><div class="detail" id="k-relances"></div></div>
-      <div class="tuile forte"><div class="valeur" id="k-reponses">–</div><div class="libelle">réponses reçues</div><div class="detail" id="k-taux"></div></div>
-      <div class="tuile forte"><div class="valeur" id="k-partenaires">–</div><div class="libelle">partenaires</div></div>
+      <div class="tuile action"><div class="valeur" id="k-avalider">–</div><div class="libelle">brouillons à valider</div><div class="detail">dans Gmail &gt; Brouillons</div></div>
+      <div class="tuile"><div class="valeur" id="k-trouvees">–</div><div class="libelle">entreprises trouvées</div></div>
+      <div class="tuile"><div class="valeur" id="k-envoyes">–</div><div class="libelle">mails envoyés</div><div class="detail" id="k-relances"></div></div>
+      <div class="tuile"><div class="valeur" id="k-reponses">–</div><div class="libelle">réponses reçues</div><div class="detail" id="k-taux"></div></div>
+      <div class="tuile"><div class="valeur" id="k-partenaires">–</div><div class="libelle">partenaires</div></div>
     </section>
     <section class="tuiles petites" aria-label="Chiffres secondaires">
-      <div class="tuile"><div class="valeur" id="k-avalider">–</div><div class="libelle">brouillons à valider</div></div>
       <div class="tuile"><div class="valeur" id="k-interesses">–</div><div class="libelle">entreprises intéressées</div></div>
       <div class="tuile"><div class="valeur" id="k-acompleter">–</div><div class="libelle">à compléter (site ou mail)</div></div>
       <div class="tuile"><div class="valeur" id="k-sansreponse">–</div><div class="libelle">sans réponse ou refus</div></div>
@@ -107,7 +122,7 @@
       </div>
       <div class="carte">
         <h2>Par secteur</h2>
-        <p class="sous">Entreprises trouvées et entreprises contactées</p>
+        <p class="sous">Entreprises trouvées et contactées, pour chaque secteur du ciblage</p>
         <div class="graphique" id="cadre-secteurs"><canvas id="g-secteurs" role="img" aria-label="Entreprises par secteur"></canvas></div>
       </div>
       <div class="carte large">
@@ -125,55 +140,70 @@
 </main>
 
 <script>
-// ⬇️ Colle ici l'URL de l'application web Apps Script (Déployer > Gérer les déploiements)
 const URL_API = 'https://script.google.com/macros/s/AKfycbxjhi6ZdnTZnr4OSYDu5Ym6tvWINU0zLtqRva-oqxz5LisAygij7LhHQqS29wo51dNyCQ/exec';
 
-const COULEURS = { serie1: '#8B73FF', serie2: '#EE5E2F', texte: '#FFF6E4', doux: '#B8B2C8', grille: '#2A2638', surface: '#14121F' };
+// Série 1 = vert du pôle finance (foncé pour rester lisible sur blanc), série 2 = violet NovIA
+const COULEURS = { serie1: '#6E9A12', serie2: '#6A4BFF', texte: '#000000', gris: '#6B6757', grille: '#EADFC8', blanc: '#FFFFFF' };
 const graphiques = {};
 
 Chart.defaults.font.family = "'Montserrat', Arial, sans-serif";
-Chart.defaults.color = COULEURS.doux;
+Chart.defaults.font.weight = 500;
+Chart.defaults.color = COULEURS.gris;
 Chart.defaults.borderColor = COULEURS.grille;
-Chart.defaults.plugins.tooltip.backgroundColor = '#0B0A12';
-Chart.defaults.plugins.tooltip.borderColor = COULEURS.grille;
-Chart.defaults.plugins.tooltip.borderWidth = 1;
-Chart.defaults.plugins.tooltip.titleColor = COULEURS.texte;
-Chart.defaults.plugins.tooltip.bodyColor = COULEURS.texte;
+Chart.defaults.plugins.tooltip.backgroundColor = '#2E2545';
+Chart.defaults.plugins.tooltip.titleColor = '#FFF6E4';
+Chart.defaults.plugins.tooltip.bodyColor = '#FFF6E4';
 Chart.defaults.plugins.tooltip.padding = 10;
+Chart.defaults.plugins.tooltip.cornerRadius = 10;
 
 // Écrit la valeur au bout de chaque barre (graphique horizontal à une série)
 const valeursAuBout = {
   id: 'valeursAuBout',
   afterDatasetsDraw(chart) {
     const { ctx } = chart;
-    const meta = chart.getDatasetMeta(0);
     ctx.save();
     ctx.fillStyle = COULEURS.texte;
-    ctx.font = "600 13px 'Montserrat', Arial, sans-serif";
+    ctx.font = "800 13px 'Montserrat', Arial, sans-serif";
     ctx.textBaseline = 'middle';
-    meta.data.forEach((barre, i) => ctx.fillText(chart.data.datasets[0].data[i], barre.x + 8, barre.y));
+    chart.getDatasetMeta(0).data.forEach((barre, i) => ctx.fillText(chart.data.datasets[0].data[i], barre.x + 8, barre.y));
     ctx.restore();
   },
 };
 
 const nombre = n => (n === null || n === undefined) ? '–' : n.toLocaleString('fr-FR');
-const pourcent = x => x === null ? '' : `${Math.round(x * 100)} % de taux de réponse`;
 const dateHeure = iso => new Date(iso).toLocaleString('fr-FR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' });
+
+// Coupe un libellé long en plusieurs lignes (Chart.js affiche un tableau sur plusieurs lignes)
+function couper(texte, max) {
+  const lignes = [''];
+  String(texte).split(' ').forEach(mot => {
+    const courante = lignes[lignes.length - 1];
+    if (courante && (courante + ' ' + mot).length > max) lignes.push(mot);
+    else lignes[lignes.length - 1] = courante ? courante + ' ' + mot : mot;
+  });
+  return lignes;
+}
+
+function echapper(texte) {
+  return String(texte ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+}
 
 function remplacer(id, config) {
   if (graphiques[id]) graphiques[id].destroy();
   graphiques[id] = new Chart(document.getElementById(id), config);
 }
 
+const legende = { position: 'top', align: 'start', labels: { color: COULEURS.texte, font: { weight: 600 }, boxWidth: 12, boxHeight: 12, useBorderRadius: true, borderRadius: 3 } };
+
 function afficher(d) {
   const c = d.chiffres;
+  document.getElementById('k-avalider').textContent = nombre(c.aValider);
   document.getElementById('k-trouvees').textContent = nombre(c.trouvees);
   document.getElementById('k-envoyes').textContent = nombre(c.envoyes);
   document.getElementById('k-relances').textContent = c.relances ? `dont ${nombre(c.relances)} relancées` : '';
   document.getElementById('k-reponses').textContent = nombre(c.reponses);
-  document.getElementById('k-taux').textContent = pourcent(c.tauxReponse);
+  document.getElementById('k-taux').textContent = c.tauxReponse === null ? '' : `${Math.round(c.tauxReponse * 100)} % de taux de réponse`;
   document.getElementById('k-partenaires').textContent = nombre(c.partenaires);
-  document.getElementById('k-avalider').textContent = nombre(c.aValider);
   document.getElementById('k-interesses').textContent = nombre(c.interesses + c.partenaires);
   document.getElementById('k-acompleter').textContent = nombre(c.aCompleter);
   document.getElementById('k-sansreponse').textContent = nombre(c.sansReponse + c.refus);
@@ -196,15 +226,14 @@ function afficher(d) {
       plugins: { legend: { display: false } },
       scales: {
         x: { beginAtZero: true, ticks: { precision: 0 }, grid: { color: COULEURS.grille } },
-        y: { grid: { display: false }, ticks: { color: COULEURS.texte } },
+        y: { grid: { display: false }, ticks: { color: COULEURS.texte, font: { weight: 600 } } },
       },
     },
     plugins: [valeursAuBout],
   });
 
   // 2. Secteurs : deux séries côte à côte, légende + infobulle
-  const hauteur = Math.max(280, d.secteurs.length * 56 + 60);
-  document.getElementById('cadre-secteurs').style.height = hauteur + 'px';
+  document.getElementById('cadre-secteurs').style.height = Math.max(280, d.secteurs.length * 56 + 60) + 'px';
   remplacer('g-secteurs', {
     type: 'bar',
     data: {
@@ -217,7 +246,7 @@ function afficher(d) {
     options: {
       indexAxis: 'y', maintainAspectRatio: false,
       datasets: { bar: { barPercentage: 0.85, categoryPercentage: 0.75 } },
-      plugins: { legend: { position: 'top', align: 'start', labels: { color: COULEURS.texte, boxWidth: 12, boxHeight: 12, useBorderRadius: true, borderRadius: 3 } } },
+      plugins: { legend: legende },
       interaction: { mode: 'index', axis: 'y', intersect: false },
       scales: {
         x: { beginAtZero: true, ticks: { precision: 0 }, grid: { color: COULEURS.grille } },
@@ -227,21 +256,21 @@ function afficher(d) {
   });
 
   // 3. Activité par semaine : deux courbes, même unité, un seul axe
+  const courbe = (label, data, couleur) => ({ label, data, borderColor: couleur, backgroundColor: couleur, borderWidth: 2,
+    pointRadius: 4, pointHoverRadius: 6, pointBorderColor: COULEURS.blanc, pointBorderWidth: 2, tension: 0 });
   remplacer('g-semaines', {
     type: 'line',
     data: {
       labels: d.semaines.map(s => s.semaine),
       datasets: [
-        { label: 'Entreprises ajoutées', data: d.semaines.map(s => s.ajoutees), borderColor: COULEURS.serie1, backgroundColor: COULEURS.serie1,
-          borderWidth: 2, pointRadius: 4, pointHoverRadius: 6, pointBorderColor: COULEURS.surface, pointBorderWidth: 2, tension: 0 },
-        { label: 'Mails envoyés', data: d.semaines.map(s => s.envoyes), borderColor: COULEURS.serie2, backgroundColor: COULEURS.serie2,
-          borderWidth: 2, pointRadius: 4, pointHoverRadius: 6, pointBorderColor: COULEURS.surface, pointBorderWidth: 2, tension: 0 },
+        courbe('Entreprises ajoutées', d.semaines.map(s => s.ajoutees), COULEURS.serie1),
+        courbe('Mails envoyés', d.semaines.map(s => s.envoyes), COULEURS.serie2),
       ],
     },
     options: {
       maintainAspectRatio: false,
       interaction: { mode: 'index', intersect: false },
-      plugins: { legend: { position: 'top', align: 'start', labels: { color: COULEURS.texte, usePointStyle: true, pointStyle: 'circle', boxWidth: 8 } } },
+      plugins: { legend: { ...legende, labels: { ...legende.labels, usePointStyle: true, pointStyle: 'circle', boxWidth: 8 } } },
       scales: {
         x: { grid: { display: false } },
         y: { beginAtZero: true, ticks: { precision: 0 }, grid: { color: COULEURS.grille } },
@@ -263,26 +292,10 @@ function afficher(d) {
   }
 }
 
-// Coupe un libellé long en plusieurs lignes (Chart.js affiche un tableau sur plusieurs lignes)
-function couper(texte, max) {
-  const lignes = [''];
-  String(texte).split(' ').forEach(mot => {
-    const courante = lignes[lignes.length - 1];
-    if (courante && (courante + ' ' + mot).length > max) lignes.push(mot);
-    else lignes[lignes.length - 1] = courante ? courante + ' ' + mot : mot;
-  });
-  return lignes;
-}
-
-function echapper(texte) {
-  return String(texte ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-}
-
 async function charger() {
   const bouton = document.getElementById('actualiser');
   bouton.disabled = true;
   try {
-    if (URL_API.startsWith('COLLE_ICI')) throw new Error('L\'adresse de l\'application web n\'est pas encore renseignée dans prospection.html (constante URL_API).');
     const reponse = await fetch(URL_API, { cache: 'no-store' });
     if (!reponse.ok) throw new Error(`Le script a répondu avec l'erreur ${reponse.status}.`);
     const donnees = await reponse.json();
