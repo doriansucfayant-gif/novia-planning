@@ -86,17 +86,23 @@
           </span>
           <span><b>Planning</b><span class="desc">Les événements de tous les pôles</span></span>
         </a>
-        <a class="tile" href="#reunions" style="--c:#C8F25A">
+        <a class="tile" href="#reunions" style="--c:#99F0FF">
           <span class="icon">
             <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#000" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.6-3.5 3.3-5.5 6.5-5.5s5.9 2 6.5 5.5"/><circle cx="17" cy="9" r="2.5"/><path d="M17 14.5c2.4 0 4 1.6 4.5 4.5"/></svg>
           </span>
           <span><b>Réunions</b><span class="desc">Trouver un créneau commun</span></span>
         </a>
+        <a class="tile" href="#prospection" style="--c:#C8F25A">
+          <span class="icon">
+            <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#000" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="M7 15l4-4 3 3 6-6"/><path d="M15 8h5v5"/></svg>
+          </span>
+          <span><b>Prospection</b><span class="desc">Le suivi des partenariats du pôle finance</span></span>
+        </a>
       </nav>
     </div>
   </div>
 
-  <!-- INTERFACE D'UNE APPLI (Planning ou Réunions) -->
+  <!-- INTERFACE D'UNE APPLI (Planning, Réunions ou Prospection) -->
   <div id="app" class="view" hidden>
     <div class="topbar">
       <a class="back" href="#">← Accueil</a>
@@ -131,6 +137,10 @@ const APPS = {
   reunions: {
     title: 'Réunions',
     url: 'https://script.google.com/macros/s/AKfycbyfPAOTgC3_iqN5AClDcce0zqcic3ZmzUWRQlktZDm_ypHz_mHishXm-wBoChZyAK03/exec',
+  },
+  prospection: {
+    title: 'Prospection',
+    url: 'prospection.html',
   },
 };
 
