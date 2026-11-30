@@ -98,11 +98,17 @@
           </span>
           <span><b>Prospection</b><span class="desc">Le suivi des partenariats du pôle finance</span></span>
         </a>
+        <a class="tile" href="#veille" style="--c:#FF2E93">
+          <span class="icon">
+            <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#FFF6E4" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><path d="M12 12l6.4-6.4"/><circle cx="12" cy="12" r="1" fill="#FFF6E4"/></svg>
+          </span>
+          <span><b>Radar IA</b><span class="desc">L'actu IA &amp; tech, résumée chaque jour</span></span>
+        </a>
       </nav>
     </div>
   </div>
 
-  <!-- INTERFACE D'UNE APPLI (Planning, Réunions ou Prospection) -->
+  <!-- INTERFACE D'UNE APPLI (Planning, Réunions, Prospection ou Radar IA) -->
   <div id="app" class="view" hidden>
     <div class="topbar">
       <a class="back" href="#">← Accueil</a>
@@ -141,6 +147,10 @@ const APPS = {
   prospection: {
     title: 'Prospection',
     url: 'prospection.html',
+  },
+  veille: { // les notifications du Radar IA ouvrent directement cette page (#veille)
+    title: 'Radar IA',
+    url: 'https://script.google.com/macros/s/AKfycbyUXDvzIvcYdTrYbSwH5JeldtnDLH62pPV516OhfBPnulEy9w35bYFsKfgrwKvIdSok/exec',
   },
 };
 
