@@ -12,6 +12,7 @@
 <meta name="apple-mobile-web-app-title" content="NovIA">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@500;600;800&display=swap" rel="stylesheet">
+<script src="https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.page.js" defer></script>
 <style>
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
   [hidden] { display: none !important; }
@@ -57,6 +58,24 @@
   #ios svg { vertical-align: -4px; }
   #ios button { width: 100%; background: #2E2545; color: #FFF6E4; border: 0; border-radius: 12px; padding: 14px; font: 800 16px 'Montserrat', sans-serif; }
 
+  /* Mes notifications */
+  .notif-btn { margin: -18px 0 30px; background: #fff; color: #2E2545; border: 2px solid #EADFC8; border-radius: 999px; padding: 10px 18px; font: 800 15px 'Montserrat', sans-serif; cursor: pointer; }
+  #notifs { position: fixed; inset: 0; background: rgba(0,0,0,.55); display: flex; align-items: flex-end; justify-content: center; z-index: 10; }
+  #notifs .sheet { background: #FFF6E4; width: 100%; max-width: 560px; border-radius: 20px 20px 0 0; padding: 24px 22px calc(28px + env(safe-area-inset-bottom)); }
+  #notifs h2 { margin: 0 0 6px; font-size: 22px; font-weight: 800; }
+  #notifs .intro { margin: 0 0 18px; color: #6B6757; font-size: 15px; font-weight: 500; line-height: 1.4; }
+  .choix { display: flex; align-items: center; gap: 14px; padding: 14px 16px; margin-bottom: 10px; background: #fff; border: 2px solid #EADFC8; border-radius: 16px; cursor: pointer; }
+  .choix b { display: block; font-size: 16px; font-weight: 800; }
+  .choix small { display: block; color: #6B6757; font-size: 13px; font-weight: 500; }
+  .choix .textes { flex: 1; }
+  .choix input { appearance: none; -webkit-appearance: none; flex: none; position: relative; width: 46px; height: 28px; margin: 0; border-radius: 99px; background: #EADFC8; cursor: pointer; transition: background .15s; }
+  .choix input::after { content: ''; position: absolute; top: 4px; left: 4px; width: 20px; height: 20px; border-radius: 50%; background: #fff; box-shadow: 0 1px 3px rgba(0,0,0,.25); transition: left .15s; }
+  .choix input:checked { background: #FF2E93; }
+  .choix input:checked::after { left: 22px; }
+  #notifs .principal { width: 100%; background: #C8F25A; color: #000; border: 0; border-radius: 12px; padding: 14px; font: 800 16px 'Montserrat', sans-serif; cursor: pointer; margin-bottom: 10px; }
+  #notifs .secondaire { width: 100%; background: #2E2545; color: #FFF6E4; border: 0; border-radius: 12px; padding: 14px; font: 800 16px 'Montserrat', sans-serif; cursor: pointer; }
+  #notifs .lien { display: block; margin: 4px auto 12px; background: none; border: 0; color: #6B6757; font: 600 13px 'Montserrat', sans-serif; text-decoration: underline; cursor: pointer; }
+
   @media (max-width: 600px) {
     .home { padding-top: 32px; }
     .home img.logo { width: 96px; height: 96px; }
@@ -79,6 +98,7 @@
       <img class="logo" src="logo.png" alt="Logo NovIA">
       <h1>Nov<span>IA</span></h1>
       <p class="tagline">L'espace des pôles de l'association</p>
+      <button class="notif-btn" id="notif-ouvrir" type="button">🔔 Mes notifications</button>
       <nav class="menu">
         <a class="tile" href="#planning" style="--c:#6A4BFF">
           <span class="icon">
@@ -130,6 +150,15 @@
         <li>Touche <b>Ajouter</b></li>
       </ol>
       <button id="ios-close">J'ai compris</button>
+    </div>
+  </div>
+
+  <!-- MES NOTIFICATIONS -->
+  <div id="notifs" hidden>
+    <div class="sheet">
+      <h2>Mes notifications</h2>
+      <div id="notifs-contenu"></div>
+      <button class="secondaire" id="notifs-fermer" type="button">Fermer</button>
     </div>
   </div>
 
@@ -217,6 +246,73 @@ document.getElementById('dismiss').onclick = () => {
   banner.hidden = true;
   try { localStorage.setItem('installDismissed', '1'); } catch (e) {}
 };
+
+/* ---------- Notifications (OneSignal) ---------- */
+// Chaque catégorie = une étiquette OneSignal ; les scripts n'envoient qu'aux personnes qui l'ont activée.
+const CATEGORIES = [
+  { tag: 'radar_syntheses', titre: 'Synthèses Radar IA', desc: "L'actu IA & tech, le matin et le soir" },
+  { tag: 'radar_alertes', titre: 'Alertes grosse actu', desc: 'Quand une nouvelle majeure tombe' },
+  { tag: 'radar_opportunites', titre: 'Opportunités', desc: 'Appels à projets, concours, événements tech' },
+  { tag: 'evenements', titre: 'Événements NovIA', desc: 'Rappels avant les gros événements' },
+];
+
+window.OneSignalDeferred = window.OneSignalDeferred || [];
+OneSignalDeferred.push(async OneSignal => {
+  await OneSignal.init({
+    appId: '8488d13d-068d-47c3-b3c3-d53020b79556',
+    safari_web_id: 'web.onesignal.auto.40adfb09-7751-41be-9e4d-5711eb8f35a8',
+    serviceWorkerPath: 'novia-planning/push/onesignal/OneSignalSDKWorker.js',
+    serviceWorkerParam: { scope: '/novia-planning/push/onesignal/' },
+    promptOptions: { slidedown: { prompts: [{ type: 'push', autoPrompt: false }] } },
+  });
+  OneSignal.User.PushSubscription.addEventListener('change', () => {
+    if (!document.getElementById('notifs').hidden) rendreNotifs(OneSignal);
+  });
+});
+
+const contenuNotifs = document.getElementById('notifs-contenu');
+
+function rendreNotifs(OneSignal) {
+  if (!OneSignal.Notifications.isPushSupported()) {
+    contenuNotifs.innerHTML = isIos && !installed
+      ? '<p class="intro">Sur iPhone, installe d\'abord l\'appli : touche <b>Installer</b> en haut de l\'accueil, puis rouvre NovIA depuis l\'icône de ton écran d\'accueil.</p>'
+      : '<p class="intro">Ce navigateur ne permet pas de recevoir des notifications.</p>';
+    return;
+  }
+  if (!OneSignal.User.PushSubscription.optedIn) {
+    contenuNotifs.innerHTML = Notification.permission === 'denied'
+      ? '<p class="intro">Les notifications sont bloquées pour NovIA. Autorise-les dans les réglages de ton navigateur, puis reviens ici.</p>'
+      : '<p class="intro">Reçois les synthèses du Radar IA, les grosses actus et les rappels des événements NovIA. Tu choisis ensuite ce que tu veux recevoir.</p>'
+        + '<button class="principal" id="notifs-activer" type="button">🔔 Activer les notifications</button>';
+    const activer = document.getElementById('notifs-activer');
+    if (activer) activer.onclick = async () => {
+      await OneSignal.User.PushSubscription.optIn();
+      if (!OneSignal.User.PushSubscription.optedIn) return;
+      await OneSignal.User.addTags(Object.fromEntries(CATEGORIES.map(c => [c.tag, '1'])));
+      rendreNotifs(OneSignal);
+    };
+    return;
+  }
+  const tags = OneSignal.User.getTags();
+  contenuNotifs.innerHTML = '<p class="intro">Choisis ce que tu veux recevoir sur cet appareil.</p>'
+    + CATEGORIES.map(c => '<label class="choix"><span class="textes"><b>' + c.titre + '</b><small>' + c.desc + '</small></span>'
+      + '<input type="checkbox" data-tag="' + c.tag + '"' + (tags[c.tag] === '1' ? ' checked' : '') + '></label>').join('')
+    + '<button class="lien" id="notifs-couper" type="button">Désactiver toutes les notifications</button>';
+  contenuNotifs.querySelectorAll('input[data-tag]').forEach(box => {
+    box.onchange = () => box.checked ? OneSignal.User.addTag(box.dataset.tag, '1') : OneSignal.User.removeTag(box.dataset.tag);
+  });
+  document.getElementById('notifs-couper').onclick = async () => {
+    await OneSignal.User.PushSubscription.optOut();
+    rendreNotifs(OneSignal);
+  };
+}
+
+document.getElementById('notif-ouvrir').onclick = () => {
+  contenuNotifs.innerHTML = '<p class="intro">Chargement…</p>';
+  document.getElementById('notifs').hidden = false;
+  OneSignalDeferred.push(rendreNotifs);
+};
+document.getElementById('notifs-fermer').onclick = () => document.getElementById('notifs').hidden = true;
 </script>
 </body>
 </html>
