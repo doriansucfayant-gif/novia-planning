@@ -195,20 +195,33 @@ if (params.has('pole')) startQuery.reunions = location.search;
 const startApp = Object.keys(startQuery)[0];
 if (startApp) history.replaceState(null, '', location.pathname + '#' + startApp);
 
+// Lien d'un vote des responsables (#veille/vote/<ID>, envoyé par les notifications du Radar IA)
+// → ouvre le Radar IA avec ?vote=<ID>
+function voteDemande(key, page, id) {
+  if (key !== 'veille' || page !== 'vote') return null;
+  if (!id) throw new Error('Lien de vote sans identifiant : ' + location.hash);
+  return id;
+}
+
 function route() {
-  const key = location.hash.slice(1);
+  const [key, page, id] = location.hash.slice(1).split('/');
   const app = APPS[key];
   document.getElementById('home').hidden = !!app;
   document.getElementById('app').hidden = !app;
   if (!app) return;
   document.getElementById('app-title').textContent = app.title;
+  const vote = voteDemande(key, page, id);
+  const requete = vote ? '?vote=' + encodeURIComponent(vote) : (startQuery[key] || '');
   if (!frames[key]) { // chargée une seule fois, puis gardée en mémoire
     const frame = document.createElement('iframe');
     frame.title = 'NovIA ' + app.title;
-    frame.src = app.url + (startQuery[key] || '');
+    frame.src = app.url + requete;
     document.getElementById('frames').append(frame);
     frames[key] = frame;
+  } else if (vote) {
+    frames[key].src = app.url + requete; // déjà ouverte : recharge sur le vote demandé
   }
+  if (vote) history.replaceState(null, '', '#' + key); // le même lien pourra rouvrir le vote
   Object.keys(frames).forEach(k => frames[k].hidden = k !== key);
 }
 window.addEventListener('hashchange', route);
@@ -254,6 +267,8 @@ const CATEGORIES = [
   { tag: 'radar_alertes', titre: '🔥 Hot list', desc: 'Les gros événements IA & tech, dès qu\'ils tombent' },
   { tag: 'radar_opportunites', titre: 'Opportunités', desc: 'Appels à projets, concours, événements tech' },
   { tag: 'evenements', titre: 'Événements NovIA', desc: 'Rappels avant les gros événements' },
+  // Désactivée par défaut ; le vote lui-même reste protégé par les codes personnels du Radar IA
+  { tag: 'responsables', titre: '🗳️ Votes responsables', desc: 'Réservé aux responsables : voter sur les actus inédites', reserve: true },
 ];
 
 window.OneSignalDeferred = window.OneSignalDeferred || [];
@@ -288,7 +303,7 @@ function rendreNotifs(OneSignal) {
     if (activer) activer.onclick = async () => {
       await OneSignal.User.PushSubscription.optIn();
       if (!OneSignal.User.PushSubscription.optedIn) return;
-      await OneSignal.User.addTags(Object.fromEntries(CATEGORIES.map(c => [c.tag, '1'])));
+      await OneSignal.User.addTags(Object.fromEntries(CATEGORIES.filter(c => !c.reserve).map(c => [c.tag, '1'])));
       rendreNotifs(OneSignal);
     };
     return;
