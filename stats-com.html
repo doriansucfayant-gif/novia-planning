@@ -9,7 +9,7 @@
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.js"></script>
 <style>
   /* Même DA que la Prospection : fond crème, cartes blanches, bord coloré à gauche.
-     Couleur du pôle Com : corail. */
+     Couleur de l'onglet Statistiques : magenta. */
   :root {
     --creme: #FFF6E4;
     --blanc: #FFFFFF;
@@ -17,8 +17,8 @@
     --encre: #000000;
     --gris: #6B6757;
     --nuit: #2E2545;
-    --corail: #FF6A3D;        /* couleur du pôle Com (fonds, bordures, pastilles) */
-    --corail-fonce: #C9441A;  /* même corail, assez foncé pour les graphiques sur fond blanc */
+    --rose: #FF2E93;        /* magenta de l'onglet Statistiques (fonds, bordures, pastilles) */
+    --rose-fonce: #C2126B;  /* même magenta, assez foncé pour les graphiques sur fond blanc */
     --violet: #6A4BFF;
   }
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
@@ -28,10 +28,10 @@
   main { max-width: 1000px; margin: 0 auto; }
 
   .entete { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; justify-content: space-between;
-            background: var(--blanc); border: 2px solid var(--bord); border-left: 10px solid var(--corail);
+            background: var(--blanc); border: 2px solid var(--bord); border-left: 10px solid var(--rose);
             border-radius: 20px; padding: 18px 20px; margin-bottom: 18px; }
   .titre { display: flex; align-items: center; gap: 16px; }
-  .icone { width: 56px; height: 56px; border-radius: 16px; background: var(--corail); display: grid; place-items: center; flex: none; }
+  .icone { width: 56px; height: 56px; border-radius: 16px; background: var(--rose); display: grid; place-items: center; flex: none; }
   h1 { margin: 0; font-size: 24px; font-weight: 800; }
   .maj { color: var(--gris); font-size: 13px; font-weight: 500; margin-top: 2px; }
   button { background: var(--nuit); color: var(--creme); border: 0; border-radius: 999px; padding: 10px 18px;
@@ -41,7 +41,7 @@
   h3.reseau { font-size: 20px; font-weight: 800; margin: 26px 0 12px; }
 
   .tuiles { display: grid; gap: 14px; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); margin-bottom: 14px; }
-  .tuile { background: var(--blanc); border: 2px solid var(--bord); border-left: 10px solid var(--corail); border-radius: 20px; padding: 18px; }
+  .tuile { background: var(--blanc); border: 2px solid var(--bord); border-left: 10px solid var(--rose); border-radius: 20px; padding: 18px; }
   .tuile .valeur { font-size: 32px; font-weight: 800; line-height: 1.1; }
   .tuile .libelle { color: var(--gris); font-size: 14px; font-weight: 600; margin-top: 4px; }
   .tuile .detail { font-size: 13px; font-weight: 600; margin-top: 8px; }
@@ -50,11 +50,11 @@
   @media (min-width: 860px) { .grille { grid-template-columns: 1fr 1fr; } .large { grid-column: 1 / -1; } }
   .carte { background: var(--blanc); border: 2px solid var(--bord); border-radius: 20px; padding: 18px; min-width: 0; }
   .carte h2 { font-size: 18px; font-weight: 800; margin: 0 0 2px; display: flex; align-items: center; gap: 10px; }
-  .carte h2::before { content: ''; width: 10px; height: 22px; border-radius: 4px; background: var(--corail); }
+  .carte h2::before { content: ''; width: 10px; height: 22px; border-radius: 4px; background: var(--rose); }
   .carte p.sous { color: var(--gris); font-size: 13px; font-weight: 500; margin: 0 0 12px; }
   .graphique { position: relative; height: 260px; }
 
-  .conseils { border-left: 10px solid var(--corail); }
+  .conseils { border-left: 10px solid var(--rose); }
   .recap { font-weight: 600; margin: 0 0 14px; }
   .conseils ol { margin: 0; padding-left: 22px; }
   .conseils li { margin-bottom: 10px; font-weight: 500; }
@@ -66,12 +66,12 @@
   td { font-weight: 500; }
   td a { color: var(--violet); font-weight: 800; }
   .pastille { display: inline-block; padding: 3px 12px; border-radius: 999px; font-size: 12px; font-weight: 800; background: var(--creme); border: 2px solid var(--bord); }
-  .pastille.reel { background: var(--corail); border-color: var(--corail); }
+  .pastille.reel { background: var(--rose); border-color: var(--rose); }
   .defile { overflow-x: auto; }
   .vide { color: var(--gris); font-size: 14px; font-weight: 500; margin: 0; }
 
   .message { background: var(--blanc); border: 2px solid var(--bord); border-radius: 20px; padding: 20px; font-weight: 600; }
-  .message.erreur { border-left: 10px solid var(--corail); }
+  .message.erreur { border-left: 10px solid var(--rose); }
 
   @media (max-width: 600px) {
     body { padding: 14px 12px 32px; }
@@ -146,7 +146,7 @@
 <script>
 const URL_API = 'A_REMPLACER_PAR_L_URL_EXEC_DU_SCRIPT_STATS_COM';
 
-const COULEURS = { serie1: '#C9441A', serie2: '#6A4BFF', texte: '#000000', gris: '#6B6757', grille: '#EADFC8', blanc: '#FFFFFF' };
+const COULEURS = { serie1: '#C2126B', serie2: '#6A4BFF', texte: '#000000', gris: '#6B6757', grille: '#EADFC8', blanc: '#FFFFFF' };
 const graphiques = {};
 
 Chart.defaults.font.family = "'Montserrat', Arial, sans-serif";
