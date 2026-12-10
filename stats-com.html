@@ -38,7 +38,8 @@
            font: 800 14px 'Montserrat', sans-serif; cursor: pointer; }
   button:disabled { opacity: .5; cursor: wait; }
 
-  h3.reseau { font-size: 20px; font-weight: 800; margin: 26px 0 12px; }
+  h3.reseau { font-size: 20px; font-weight: 800; margin: 26px 0 2px; }
+  .sous-reseau { color: var(--gris); font-size: 13px; font-weight: 500; margin: 0 0 12px; }
 
   .tuiles { display: grid; gap: 14px; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); margin-bottom: 14px; }
   .tuile { background: var(--blanc); border: 2px solid var(--bord); border-left: 10px solid var(--rose); border-radius: 20px; padding: 18px; }
@@ -107,6 +108,7 @@
     </section>
 
     <h3 class="reseau">Instagram · @asso.novia</h3>
+    <p class="sous-reseau" id="k-date"></p>
     <section class="tuiles" aria-label="Chiffres Instagram de la dernière semaine">
       <div class="tuile"><div class="valeur" id="k-abonnes">–</div><div class="libelle">abonnés</div><div class="detail" id="k-nouveaux"></div></div>
       <div class="tuile"><div class="valeur" id="k-vues">–</div><div class="libelle">vues</div><div class="detail" id="k-vues-evol"></div></div>
@@ -128,12 +130,12 @@
       </div>
       <div class="carte large">
         <h2>Publications de la semaine</h2>
-        <p class="sous">Classées par vues</p>
+        <p class="sous" id="pubs-date">Classées par vues</p>
         <div class="defile" id="publications"></div>
       </div>
       <div class="carte large">
         <h2>Réels, carrousels ou posts ?</h2>
-        <p class="sous">Vues moyennes par type de publication, sur toutes les semaines</p>
+        <p class="sous">Vues moyennes par type, sur toutes les semaines. Chaque chiffre est figé à sa date de récupération : une publication récente a eu moins de temps pour gagner des vues.</p>
         <div class="graphique"><canvas id="g-types" role="img" aria-label="Vues moyennes par type"></canvas></div>
       </div>
     </section>
@@ -164,7 +166,7 @@ function nb(texte) {
   const n = Number(String(texte ?? '').replace(/[\s  ]/g, '').replace(',', '.'));
   return (texte === '' || texte === undefined || Number.isNaN(n)) ? null : n;
 }
-const nombre = n => n === null ? '–' : n.toLocaleString('fr-FR');
+const nombre = n => n === null ? 'ND' : n.toLocaleString('fr-FR'); // ND = Muse n'a pas eu le chiffre
 // « 03/12/2026 - 10/12/2026 » → date du début, pour trier et pour l'axe des graphiques
 function debutSemaine(semaine) {
   const m = String(semaine).match(/(\d{2})\/(\d{2})\/(\d{4})/);
@@ -174,8 +176,10 @@ function debutSemaine(semaine) {
 function echapper(texte) {
   return String(texte ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 }
-function evolution(actuel, precedent) {
-  if (actuel === null || !precedent) return '';
+// Chaque ligne est figée à sa date « Récupéré le » : on ne compare que des lignes datées
+function evolution(ligne, avant, col) {
+  const actuel = nb(ligne[col]), precedent = nb(avant[col]);
+  if (!ligne['Récupéré le'] || !avant['Récupéré le'] || actuel === null || !precedent) return '';
   const p = Math.round((actuel - precedent) / precedent * 100);
   return (p > 0 ? '▲ +' : p < 0 ? '▼ ' : '= ') + p + ' % sur une semaine';
 }
@@ -189,7 +193,7 @@ const courbe = (label, data, couleur) => ({ label, data, borderColor: couleur, b
 const axes = { x: { grid: { display: false } }, y: { beginAtZero: true, ticks: { precision: 0 }, grid: { color: COULEURS.grille } } };
 
 function afficher(d) {
-  document.getElementById('maj').textContent = 'Rempli chaque lundi par Muse · chargé le ' +
+  document.getElementById('maj').textContent = 'Rempli par Muse chaque dimanche à 18 h · chargé le ' +
     new Date(d.miseAJour).toLocaleString('fr-FR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' });
 
   // Semaines Instagram, de la plus ancienne à la plus récente
@@ -203,21 +207,22 @@ function afficher(d) {
   const conseils = d.conseils.map(l => ({ ...l, debut: debutSemaine(l['Semaine']) }))
     .sort((a, b) => a.debut.tri.localeCompare(b.debut.tri));
   const c = conseils[conseils.length - 1];
-  document.getElementById('c-semaine').textContent = c ? 'Semaine du ' + c['Semaine'].replace(' - ', ' au ') : '';
+  document.getElementById('c-semaine').textContent = c ? 'Semaine du ' + c['Semaine'].replace(' - ', ' au ') + ' · données au ' + c['Récupéré le'] : '';
   document.getElementById('c-recap').textContent = c ? c['Récap'] : 'Pas encore de récap.';
   document.getElementById('c-conseils').innerHTML = c
     ? ['Conseil 1', 'Conseil 2', 'Conseil 3'].filter(k => c[k]).map(k => '<li>' + echapper(c[k]) + '</li>').join('') : '';
 
   // Tuiles
+  document.getElementById('k-date').textContent = 'Semaine du ' + der['Semaine'].replace(' - ', ' au ') + ' (lundi au dimanche 18 h) · données au ' + der['Récupéré le'];
   const nouveaux = nb(der['Nouveaux abonnés']);
   document.getElementById('k-abonnes').textContent = nombre(nb(der['Abonnés']));
   document.getElementById('k-nouveaux').textContent = nouveaux === null ? '' : (nouveaux >= 0 ? '+' : '') + nouveaux + ' cette semaine';
   document.getElementById('k-vues').textContent = nombre(nb(der['Vues']));
-  document.getElementById('k-vues-evol').textContent = evolution(nb(der['Vues']), nb(avant['Vues']));
+  document.getElementById('k-vues-evol').textContent = evolution(der, avant, 'Vues');
   document.getElementById('k-portee').textContent = nombre(nb(der['Portée']));
-  document.getElementById('k-portee-evol').textContent = evolution(nb(der['Portée']), nb(avant['Portée']));
+  document.getElementById('k-portee-evol').textContent = evolution(der, avant, 'Portée');
   document.getElementById('k-interactions').textContent = nombre(nb(der['Interactions']));
-  document.getElementById('k-interactions-evol').textContent = evolution(nb(der['Interactions']), nb(avant['Interactions']));
+  document.getElementById('k-interactions-evol').textContent = evolution(der, avant, 'Interactions');
   document.getElementById('k-pubs').textContent = nombre(nb(der['Nb publications']));
 
   // Graphiques par semaine
@@ -239,7 +244,8 @@ function afficher(d) {
 
   // Publications de la dernière semaine
   const pubs = d.publications.filter(p => p['Semaine'] === der['Semaine']).sort((a, b) => (nb(b['Vues']) || 0) - (nb(a['Vues']) || 0));
-  const colonnes = ['Vues', 'Likes', 'Commentaires', 'Partages', 'Enregistrements'];
+  const colonnes = ['Vues', 'Likes', 'Commentaires', 'Partages', 'Enregistrements', 'Republications'];
+  document.getElementById('pubs-date').textContent = 'Classées par vues' + (pubs[0] ? ' · données au ' + pubs[0]['Récupéré le'] : '');
   document.getElementById('publications').innerHTML = pubs.length ? `
     <table>
       <thead><tr><th>Date</th><th>Type</th>${colonnes.map(k => `<th class="num">${k}</th>`).join('')}<th></th></tr></thead>
