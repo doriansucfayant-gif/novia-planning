@@ -125,11 +125,16 @@
       </div>
       <div class="carte">
         <h2>Abonnés</h2>
-        <p class="sous">Nombre d'abonnés à la fin de chaque semaine</p>
-        <div class="graphique"><canvas id="g-abonnes" role="img" aria-label="Abonnés par semaine"></canvas></div>
+        <p class="sous">Chaque jour, depuis le début du suivi quotidien</p>
+        <div class="graphique"><canvas id="g-abonnes" role="img" aria-label="Abonnés par jour"></canvas></div>
       </div>
       <div class="carte large">
-        <h2>Publications de la semaine</h2>
+        <h2>Vues et comptes touchés par jour</h2>
+        <p class="sous">Relevé chaque jour par Muse</p>
+        <div class="graphique"><canvas id="g-jours" role="img" aria-label="Vues et portée par jour"></canvas></div>
+      </div>
+      <div class="carte large">
+        <h2>Publications des 7 derniers jours</h2>
         <p class="sous" id="pubs-date">Classées par vues</p>
         <div class="defile" id="publications"></div>
       </div>
@@ -172,6 +177,20 @@ function debutSemaine(semaine) {
   const m = String(semaine).match(/(\d{2})\/(\d{2})\/(\d{4})/);
   if (!m) throw new Error('Semaine illisible dans le Sheet : « ' + semaine + ' »');
   return { tri: m[3] + m[2] + m[1], court: m[1] + '/' + m[2] + '/' + m[3].slice(2) };
+}
+// « JJ/MM/AAAA » ou « JJ/MM/AAAA HH:MM » (heure de Paris) → Date ; null si illisible
+function dateFr(texte) {
+  const m = String(texte ?? '').match(/(\d{2})\/(\d{2})\/(\d{4})(?:\s+(\d{2}):(\d{2}))?/);
+  return m ? new Date(+m[3], m[2] - 1, +m[1], +(m[4] || 0), +(m[5] || 0)) : null;
+}
+// Muse ajoute une ligne figée à chaque relevé : on garde la plus récente de chaque publication
+function dernierReleve(publications) {
+  const parLien = {};
+  publications.forEach(p => {
+    const actuel = parLien[p['Lien']];
+    if (!actuel || dateFr(p['Récupéré le']) >= dateFr(actuel['Récupéré le'])) parLien[p['Lien']] = p;
+  });
+  return Object.values(parLien);
 }
 function echapper(texte) {
   return String(texte ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -235,15 +254,33 @@ function afficher(d) {
     ] },
     options: { maintainAspectRatio: false, plugins: { legend: legende }, interaction: { mode: 'index', intersect: false }, scales: axes },
   });
+  // Suivi quotidien (onglet « Quotidien », une ligne par jour)
+  const jours = (d.quotidien || []).slice().sort((a, b) => dateFr(a['Jour']) - dateFr(b['Jour']));
+  const joursLabels = jours.map(j => j['Jour'].slice(0, 5));
+  const dernierJour = jours[jours.length - 1];
+  if (dernierJour && nb(dernierJour['Abonnés']) !== null) {
+    document.getElementById('k-abonnes').textContent = nombre(nb(dernierJour['Abonnés']));
+    document.getElementById('k-nouveaux').textContent = 'au ' + dernierJour['Récupéré le'];
+  }
+  remplacer('g-jours', {
+    type: 'line',
+    data: { labels: joursLabels, datasets: [
+      courbe('Vues', jours.map(j => nb(j['Vues'])), COULEURS.serie1),
+      courbe('Comptes touchés', jours.map(j => nb(j['Portée'])), COULEURS.serie2),
+    ] },
+    options: { maintainAspectRatio: false, plugins: { legend: legende }, interaction: { mode: 'index', intersect: false }, scales: axes },
+  });
   remplacer('g-abonnes', {
     type: 'line',
-    data: { labels, datasets: [courbe('Abonnés', semaines.map(s => nb(s['Abonnés'])), COULEURS.serie1)] },
+    data: { labels: joursLabels, datasets: [courbe('Abonnés', jours.map(j => nb(j['Abonnés'])), COULEURS.serie1)] },
     options: { maintainAspectRatio: false, plugins: { legend: { display: false } },
       scales: { ...axes, y: { ...axes.y, beginAtZero: false } } },
   });
 
-  // Publications de la dernière semaine
-  const pubs = d.publications.filter(p => p['Semaine'] === der['Semaine']).sort((a, b) => (nb(b['Vues']) || 0) - (nb(a['Vues']) || 0));
+  // Publications des 7 derniers jours (heure comprise) : posté dimanche 15 h, visible jusqu'au dimanche suivant 15 h
+  const releves = dernierReleve(d.publications);
+  const ilYa7Jours = Date.now() - 7 * 24 * 3600 * 1000;
+  const pubs = releves.filter(p => dateFr(p['Date']) >= ilYa7Jours).sort((a, b) => (nb(b['Vues']) || 0) - (nb(a['Vues']) || 0));
   const colonnes = ['Vues', 'Likes', 'Commentaires', 'Partages', 'Enregistrements', 'Republications'];
   document.getElementById('pubs-date').textContent = 'Classées par vues' + (pubs[0] ? ' · données au ' + pubs[0]['Récupéré le'] : '');
   document.getElementById('publications').innerHTML = pubs.length ? `
@@ -255,11 +292,11 @@ function afficher(d) {
         ${colonnes.map(k => `<td class="num">${nombre(nb(p[k]))}</td>`).join('')}
         <td>${/^https:\/\/(www\.)?instagram\.com\//.test(p['Lien']) ? `<a href="${echapper(p['Lien'])}" target="_blank" rel="noopener">Voir</a>` : ''}</td>
       </tr>`).join('')}</tbody>
-    </table>` : '<p class="vide">Aucune publication cette semaine.</p>';
+    </table>` : '<p class="vide">Aucune publication ces 7 derniers jours.</p>';
 
   // Vues moyennes par type
   const parType = {};
-  d.publications.forEach(p => {
+  releves.forEach(p => {
     const v = nb(p['Vues']);
     if (v === null || !p['Type']) return;
     (parType[p['Type']] = parType[p['Type']] || []).push(v);
