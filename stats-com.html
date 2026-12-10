@@ -144,7 +144,7 @@
 </main>
 
 <script>
-const URL_API = 'A_REMPLACER_PAR_L_URL_EXEC_DU_SCRIPT_STATS_COM';
+const URL_API = 'https://script.google.com/macros/s/AKfycbzl-TbGEO8e4L8liWsb3sv4P2UqAZQ9y8pUmt2WcrDgTW9taHRzWXQtKngywE0nAR33/exec';
 
 const COULEURS = { serie1: '#C2126B', serie2: '#6A4BFF', texte: '#000000', gris: '#6B6757', grille: '#EADFC8', blanc: '#FFFFFF' };
 const graphiques = {};
@@ -169,7 +169,7 @@ const nombre = n => n === null ? '–' : n.toLocaleString('fr-FR');
 function debutSemaine(semaine) {
   const m = String(semaine).match(/(\d{2})\/(\d{2})\/(\d{4})/);
   if (!m) throw new Error('Semaine illisible dans le Sheet : « ' + semaine + ' »');
-  return { tri: m[3] + m[2] + m[1], court: m[1] + '/' + m[2] };
+  return { tri: m[3] + m[2] + m[1], court: m[1] + '/' + m[2] + '/' + m[3].slice(2) };
 }
 function echapper(texte) {
   return String(texte ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -185,7 +185,7 @@ function remplacer(id, config) {
 }
 const legende = { position: 'top', align: 'start', labels: { color: COULEURS.texte, font: { weight: 600 }, boxWidth: 12, boxHeight: 12, useBorderRadius: true, borderRadius: 3 } };
 const courbe = (label, data, couleur) => ({ label, data, borderColor: couleur, backgroundColor: couleur, borderWidth: 2,
-  pointRadius: 4, pointHoverRadius: 6, pointBorderColor: COULEURS.blanc, pointBorderWidth: 2, tension: 0 });
+  pointRadius: 3, pointHoverRadius: 6, pointBorderColor: COULEURS.blanc, pointBorderWidth: 2, tension: 0, spanGaps: true }); // Muse écrit « ND » quand il n'a pas le chiffre
 const axes = { x: { grid: { display: false } }, y: { beginAtZero: true, ticks: { precision: 0 }, grid: { color: COULEURS.grille } } };
 
 function afficher(d) {
