@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#FFF6E4">
+<title>Statistiques pôle Com · NovIA</title>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@500;600;800&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.js"></script>
+<style>
+  /* Même DA que la Prospection : fond crème, cartes blanches, bord coloré à gauche.
+     Couleur du pôle Com : corail. */
+  :root {
+    --creme: #FFF6E4;
+    --blanc: #FFFFFF;
+    --bord: #EADFC8;
+    --encre: #000000;
+    --gris: #6B6757;
+    --nuit: #2E2545;
+    --corail: #FF6A3D;        /* couleur du pôle Com (fonds, bordures, pastilles) */
+    --corail-fonce: #C9441A;  /* même corail, assez foncé pour les graphiques sur fond blanc */
+    --violet: #6A4BFF;
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  [hidden] { display: none !important; }
+  html, body { margin: 0; background: var(--creme); color: var(--encre); font-family: 'Montserrat', Arial, sans-serif; }
+  body { padding: 20px 16px 40px; font-size: 15px; line-height: 1.45; }
+  main { max-width: 1000px; margin: 0 auto; }
+
+  .entete { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; justify-content: space-between;
+            background: var(--blanc); border: 2px solid var(--bord); border-left: 10px solid var(--corail);
+            border-radius: 20px; padding: 18px 20px; margin-bottom: 18px; }
+  .titre { display: flex; align-items: center; gap: 16px; }
+  .icone { width: 56px; height: 56px; border-radius: 16px; background: var(--corail); display: grid; place-items: center; flex: none; }
+  h1 { margin: 0; font-size: 24px; font-weight: 800; }
+  .maj { color: var(--gris); font-size: 13px; font-weight: 500; margin-top: 2px; }
+  button { background: var(--nuit); color: var(--creme); border: 0; border-radius: 999px; padding: 10px 18px;
+           font: 800 14px 'Montserrat', sans-serif; cursor: pointer; }
+  button:disabled { opacity: .5; cursor: wait; }
+
+  h3.reseau { font-size: 20px; font-weight: 800; margin: 26px 0 12px; }
+
+  .tuiles { display: grid; gap: 14px; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); margin-bottom: 14px; }
+  .tuile { background: var(--blanc); border: 2px solid var(--bord); border-left: 10px solid var(--corail); border-radius: 20px; padding: 18px; }
+  .tuile .valeur { font-size: 32px; font-weight: 800; line-height: 1.1; }
+  .tuile .libelle { color: var(--gris); font-size: 14px; font-weight: 600; margin-top: 4px; }
+  .tuile .detail { font-size: 13px; font-weight: 600; margin-top: 8px; }
+
+  .grille { display: grid; gap: 14px; grid-template-columns: 1fr; }
+  @media (min-width: 860px) { .grille { grid-template-columns: 1fr 1fr; } .large { grid-column: 1 / -1; } }
+  .carte { background: var(--blanc); border: 2px solid var(--bord); border-radius: 20px; padding: 18px; min-width: 0; }
+  .carte h2 { font-size: 18px; font-weight: 800; margin: 0 0 2px; display: flex; align-items: center; gap: 10px; }
+  .carte h2::before { content: ''; width: 10px; height: 22px; border-radius: 4px; background: var(--corail); }
+  .carte p.sous { color: var(--gris); font-size: 13px; font-weight: 500; margin: 0 0 12px; }
+  .graphique { position: relative; height: 260px; }
+
+  .conseils { border-left: 10px solid var(--corail); }
+  .recap { font-weight: 600; margin: 0 0 14px; }
+  .conseils ol { margin: 0; padding-left: 22px; }
+  .conseils li { margin-bottom: 10px; font-weight: 500; }
+
+  table { width: 100%; border-collapse: collapse; font-size: 14px; }
+  th, td { text-align: left; padding: 10px 6px; border-bottom: 2px solid var(--bord); }
+  th { color: var(--gris); font-weight: 600; font-size: 12px; text-transform: uppercase; letter-spacing: .04em; }
+  th.num, td.num { text-align: right; font-variant-numeric: tabular-nums; }
+  td { font-weight: 500; }
+  td a { color: var(--violet); font-weight: 800; }
+  .pastille { display: inline-block; padding: 3px 12px; border-radius: 999px; font-size: 12px; font-weight: 800; background: var(--creme); border: 2px solid var(--bord); }
+  .pastille.reel { background: var(--corail); border-color: var(--corail); }
+  .defile { overflow-x: auto; }
+  .vide { color: var(--gris); font-size: 14px; font-weight: 500; margin: 0; }
+
+  .message { background: var(--blanc); border: 2px solid var(--bord); border-radius: 20px; padding: 20px; font-weight: 600; }
+  .message.erreur { border-left: 10px solid var(--corail); }
+
+  @media (max-width: 600px) {
+    body { padding: 14px 12px 32px; }
+    h1 { font-size: 20px; }
+    .tuile .valeur { font-size: 26px; }
+  }
+</style>
+</head>
+<body>
+<main>
+  <header class="entete">
+    <div class="titre">
+      <span class="icone">
+        <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#000" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>
+      </span>
+      <div>
+        <h1>Statistiques du pôle Com</h1>
+        <div class="maj" id="maj">Chargement…</div>
+      </div>
+    </div>
+    <button id="actualiser" type="button">Actualiser</button>
+  </header>
+
+  <div class="message" id="chargement">Chargement des statistiques…</div>
+  <div class="message erreur" id="erreur" hidden></div>
+
+  <div id="contenu" hidden>
+    <section class="carte conseils">
+      <h2>Le récap de la semaine</h2>
+      <p class="sous" id="c-semaine"></p>
+      <p class="recap" id="c-recap"></p>
+      <ol id="c-conseils"></ol>
+    </section>
+
+    <h3 class="reseau">Instagram · @asso.novia</h3>
+    <section class="tuiles" aria-label="Chiffres Instagram de la dernière semaine">
+      <div class="tuile"><div class="valeur" id="k-abonnes">–</div><div class="libelle">abonnés</div><div class="detail" id="k-nouveaux"></div></div>
+      <div class="tuile"><div class="valeur" id="k-vues">–</div><div class="libelle">vues</div><div class="detail" id="k-vues-evol"></div></div>
+      <div class="tuile"><div class="valeur" id="k-portee">–</div><div class="libelle">comptes touchés</div><div class="detail" id="k-portee-evol"></div></div>
+      <div class="tuile"><div class="valeur" id="k-interactions">–</div><div class="libelle">interactions</div><div class="detail" id="k-interactions-evol"></div></div>
+      <div class="tuile"><div class="valeur" id="k-pubs">–</div><div class="libelle">publications</div></div>
+    </section>
+
+    <section class="grille">
+      <div class="carte">
+        <h2>Vues et comptes touchés</h2>
+        <p class="sous">Par semaine (date du début de semaine)</p>
+        <div class="graphique"><canvas id="g-vues" role="img" aria-label="Vues et portée par semaine"></canvas></div>
+      </div>
+      <div class="carte">
+        <h2>Abonnés</h2>
+        <p class="sous">Nombre d'abonnés à la fin de chaque semaine</p>
+        <div class="graphique"><canvas id="g-abonnes" role="img" aria-label="Abonnés par semaine"></canvas></div>
+      </div>
+      <div class="carte large">
+        <h2>Publications de la semaine</h2>
+        <p class="sous">Classées par vues</p>
+        <div class="defile" id="publications"></div>
+      </div>
+      <div class="carte large">
+        <h2>Réels, carrousels ou posts ?</h2>
+        <p class="sous">Vues moyennes par type de publication, sur toutes les semaines</p>
+        <div class="graphique"><canvas id="g-types" role="img" aria-label="Vues moyennes par type"></canvas></div>
+      </div>
+    </section>
+
+    <h3 class="reseau">TikTok</h3>
+    <section class="carte" id="tiktok"></section>
+  </div>
+</main>
+
+<script>
+const URL_API = 'A_REMPLACER_PAR_L_URL_EXEC_DU_SCRIPT_STATS_COM';
+
+const COULEURS = { serie1: '#C9441A', serie2: '#6A4BFF', texte: '#000000', gris: '#6B6757', grille: '#EADFC8', blanc: '#FFFFFF' };
+const graphiques = {};
+
+Chart.defaults.font.family = "'Montserrat', Arial, sans-serif";
+Chart.defaults.font.weight = 500;
+Chart.defaults.color = COULEURS.gris;
+Chart.defaults.borderColor = COULEURS.grille;
+Chart.defaults.plugins.tooltip.backgroundColor = '#2E2545';
+Chart.defaults.plugins.tooltip.titleColor = '#FFF6E4';
+Chart.defaults.plugins.tooltip.bodyColor = '#FFF6E4';
+Chart.defaults.plugins.tooltip.padding = 10;
+Chart.defaults.plugins.tooltip.cornerRadius = 10;
+
+// Le Sheet est rempli par Muse : chiffres en texte (« 1 303 », « -2 », « Non disponible »)
+function nb(texte) {
+  const n = Number(String(texte ?? '').replace(/[\s  ]/g, '').replace(',', '.'));
+  return (texte === '' || texte === undefined || Number.isNaN(n)) ? null : n;
+}
+const nombre = n => n === null ? '–' : n.toLocaleString('fr-FR');
+// « 03/12/2026 - 10/12/2026 » → date du début, pour trier et pour l'axe des graphiques
+function debutSemaine(semaine) {
+  const m = String(semaine).match(/(\d{2})\/(\d{2})\/(\d{4})/);
+  if (!m) throw new Error('Semaine illisible dans le Sheet : « ' + semaine + ' »');
+  return { tri: m[3] + m[2] + m[1], court: m[1] + '/' + m[2] };
+}
+function echapper(texte) {
+  return String(texte ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+}
+function evolution(actuel, precedent) {
+  if (actuel === null || !precedent) return '';
+  const p = Math.round((actuel - precedent) / precedent * 100);
+  return (p > 0 ? '▲ +' : p < 0 ? '▼ ' : '= ') + p + ' % sur une semaine';
+}
+function remplacer(id, config) {
+  if (graphiques[id]) graphiques[id].destroy();
+  graphiques[id] = new Chart(document.getElementById(id), config);
+}
+const legende = { position: 'top', align: 'start', labels: { color: COULEURS.texte, font: { weight: 600 }, boxWidth: 12, boxHeight: 12, useBorderRadius: true, borderRadius: 3 } };
+const courbe = (label, data, couleur) => ({ label, data, borderColor: couleur, backgroundColor: couleur, borderWidth: 2,
+  pointRadius: 4, pointHoverRadius: 6, pointBorderColor: COULEURS.blanc, pointBorderWidth: 2, tension: 0 });
+const axes = { x: { grid: { display: false } }, y: { beginAtZero: true, ticks: { precision: 0 }, grid: { color: COULEURS.grille } } };
+
+function afficher(d) {
+  document.getElementById('maj').textContent = 'Rempli chaque lundi par Muse · chargé le ' +
+    new Date(d.miseAJour).toLocaleString('fr-FR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' });
+
+  // Semaines Instagram, de la plus ancienne à la plus récente
+  const semaines = d.instagram.map(l => ({ ...l, debut: debutSemaine(l['Semaine']) }))
+    .sort((a, b) => a.debut.tri.localeCompare(b.debut.tri));
+  if (!semaines.length) throw new Error('L\'onglet Instagram du Sheet est vide.');
+  const der = semaines[semaines.length - 1];
+  const avant = semaines[semaines.length - 2] || {};
+
+  // Récap et conseils de la dernière semaine
+  const conseils = d.conseils.map(l => ({ ...l, debut: debutSemaine(l['Semaine']) }))
+    .sort((a, b) => a.debut.tri.localeCompare(b.debut.tri));
+  const c = conseils[conseils.length - 1];
+  document.getElementById('c-semaine').textContent = c ? 'Semaine du ' + c['Semaine'].replace(' - ', ' au ') : '';
+  document.getElementById('c-recap').textContent = c ? c['Récap'] : 'Pas encore de récap.';
+  document.getElementById('c-conseils').innerHTML = c
+    ? ['Conseil 1', 'Conseil 2', 'Conseil 3'].filter(k => c[k]).map(k => '<li>' + echapper(c[k]) + '</li>').join('') : '';
+
+  // Tuiles
+  const nouveaux = nb(der['Nouveaux abonnés']);
+  document.getElementById('k-abonnes').textContent = nombre(nb(der['Abonnés']));
+  document.getElementById('k-nouveaux').textContent = nouveaux === null ? '' : (nouveaux >= 0 ? '+' : '') + nouveaux + ' cette semaine';
+  document.getElementById('k-vues').textContent = nombre(nb(der['Vues']));
+  document.getElementById('k-vues-evol').textContent = evolution(nb(der['Vues']), nb(avant['Vues']));
+  document.getElementById('k-portee').textContent = nombre(nb(der['Portée']));
+  document.getElementById('k-portee-evol').textContent = evolution(nb(der['Portée']), nb(avant['Portée']));
+  document.getElementById('k-interactions').textContent = nombre(nb(der['Interactions']));
+  document.getElementById('k-interactions-evol').textContent = evolution(nb(der['Interactions']), nb(avant['Interactions']));
+  document.getElementById('k-pubs').textContent = nombre(nb(der['Nb publications']));
+
+  // Graphiques par semaine
+  const labels = semaines.map(s => s.debut.court);
+  remplacer('g-vues', {
+    type: 'line',
+    data: { labels, datasets: [
+      courbe('Vues', semaines.map(s => nb(s['Vues'])), COULEURS.serie1),
+      courbe('Comptes touchés', semaines.map(s => nb(s['Portée'])), COULEURS.serie2),
+    ] },
+    options: { maintainAspectRatio: false, plugins: { legend: legende }, interaction: { mode: 'index', intersect: false }, scales: axes },
+  });
+  remplacer('g-abonnes', {
+    type: 'line',
+    data: { labels, datasets: [courbe('Abonnés', semaines.map(s => nb(s['Abonnés'])), COULEURS.serie1)] },
+    options: { maintainAspectRatio: false, plugins: { legend: { display: false } },
+      scales: { ...axes, y: { ...axes.y, beginAtZero: false } } },
+  });
+
+  // Publications de la dernière semaine
+  const pubs = d.publications.filter(p => p['Semaine'] === der['Semaine']).sort((a, b) => (nb(b['Vues']) || 0) - (nb(a['Vues']) || 0));
+  const colonnes = ['Vues', 'Likes', 'Commentaires', 'Partages', 'Enregistrements'];
+  document.getElementById('publications').innerHTML = pubs.length ? `
+    <table>
+      <thead><tr><th>Date</th><th>Type</th>${colonnes.map(k => `<th class="num">${k}</th>`).join('')}<th></th></tr></thead>
+      <tbody>${pubs.map(p => `<tr>
+        <td>${echapper(p['Date'])}</td>
+        <td><span class="pastille ${/r[ée]el/i.test(p['Type']) ? 'reel' : ''}">${echapper(p['Type'])}</span></td>
+        ${colonnes.map(k => `<td class="num">${nombre(nb(p[k]))}</td>`).join('')}
+        <td>${/^https:\/\/(www\.)?instagram\.com\//.test(p['Lien']) ? `<a href="${echapper(p['Lien'])}" target="_blank" rel="noopener">Voir</a>` : ''}</td>
+      </tr>`).join('')}</tbody>
+    </table>` : '<p class="vide">Aucune publication cette semaine.</p>';
+
+  // Vues moyennes par type
+  const parType = {};
+  d.publications.forEach(p => {
+    const v = nb(p['Vues']);
+    if (v === null || !p['Type']) return;
+    (parType[p['Type']] = parType[p['Type']] || []).push(v);
+  });
+  const types = Object.keys(parType);
+  remplacer('g-types', {
+    type: 'bar',
+    data: { labels: types.map(t => `${t} (${parType[t].length})`), datasets: [{ label: 'Vues moyennes',
+      data: types.map(t => Math.round(parType[t].reduce((a, b) => a + b, 0) / parType[t].length)),
+      backgroundColor: types.map(t => /r[ée]el/i.test(t) ? COULEURS.serie1 : COULEURS.serie2), borderRadius: 4 }] },
+    options: { indexAxis: 'y', maintainAspectRatio: false, plugins: { legend: { display: false } },
+      scales: { x: { beginAtZero: true, grid: { color: COULEURS.grille } }, y: { grid: { display: false }, ticks: { color: COULEURS.texte, font: { weight: 600 } } } } },
+  });
+
+  // TikTok : branché plus tard par l'API officielle
+  const t = d.tiktok;
+  document.getElementById('tiktok').innerHTML = (t && t.length)
+    ? `<h2>Dernière semaine</h2><div class="tuiles" style="margin-top:12px">${Object.entries(t[t.length - 1])
+        .filter(([k]) => k !== 'Semaine').map(([k, v]) => `<div class="tuile"><div class="valeur">${nombre(nb(v))}</div><div class="libelle">${echapper(k)}</div></div>`).join('')}</div>`
+    : '<p class="vide">Pas encore branché : les stats TikTok arriveront ici.</p>';
+}
+
+async function charger() {
+  const bouton = document.getElementById('actualiser');
+  bouton.disabled = true;
+  document.getElementById('erreur').hidden = true;
+  try {
+    const reponse = await fetch(URL_API, { cache: 'no-store' });
+    if (!reponse.ok) throw new Error('Le script des stats a répondu ' + reponse.status);
+    const d = await reponse.json();
+    document.getElementById('chargement').hidden = true;
+    document.getElementById('contenu').hidden = false;
+    afficher(d);
+  } catch (e) {
+    document.getElementById('chargement').hidden = true;
+    const erreur = document.getElementById('erreur');
+    erreur.textContent = 'Impossible de charger les statistiques : ' + e.message;
+    erreur.hidden = false;
+  } finally {
+    bouton.disabled = false;
+  }
+}
+document.getElementById('actualiser').addEventListener('click', charger);
+charger();
+</script>
+</body>
+</html>

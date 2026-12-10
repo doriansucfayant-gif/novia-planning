@@ -124,11 +124,17 @@
           </span>
           <span><b>Radar IA</b><span class="desc">L'actu IA &amp; tech, résumée chaque jour</span></span>
         </a>
+        <a class="tile" href="#statscom" style="--c:#FF6A3D">
+          <span class="icon">
+            <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#000" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>
+          </span>
+          <span><b>Statistiques</b><span class="desc">Les stats Instagram et TikTok du pôle Com</span></span>
+        </a>
       </nav>
     </div>
   </div>
 
-  <!-- INTERFACE D'UNE APPLI (Planning, Réunions, Prospection ou Radar IA) -->
+  <!-- INTERFACE D'UNE APPLI (Planning, Réunions, Prospection, Statistiques ou Radar IA) -->
   <div id="app" class="view" hidden>
     <div class="topbar">
       <a class="back" href="#">← Accueil</a>
@@ -176,6 +182,10 @@ const APPS = {
   prospection: {
     title: 'Prospection',
     url: 'prospection.html',
+  },
+  statscom: {
+    title: 'Statistiques pôle Com',
+    url: 'stats-com.html',
   },
   veille: { // les notifications du Radar IA ouvrent directement cette page (#veille)
     title: 'Radar IA',
