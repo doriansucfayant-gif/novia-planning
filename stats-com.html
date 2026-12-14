@@ -42,6 +42,7 @@
   .sous-reseau { color: var(--gris); font-size: 13px; font-weight: 500; margin: 0 0 12px; }
 
   .tuiles { display: grid; gap: 14px; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); margin-bottom: 14px; }
+  .tuiles.six { grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); }
   .tuile { background: var(--blanc); border: 2px solid var(--bord); border-left: 10px solid var(--rose); border-radius: 20px; padding: 18px; }
   .tuile .valeur { font-size: 32px; font-weight: 800; line-height: 1.1; }
   .tuile .libelle { color: var(--gris); font-size: 14px; font-weight: 600; margin-top: 4px; }
@@ -55,10 +56,19 @@
   .carte p.sous { color: var(--gris); font-size: 13px; font-weight: 500; margin: 0 0 12px; }
   .graphique { position: relative; height: 260px; }
 
+  .onglets { display: flex; gap: 8px; margin: 0 0 18px; position: sticky; top: 0; z-index: 2; padding: 6px 0; background: var(--creme); }
+  .onglet { flex: 1; background: var(--blanc); color: var(--encre); border: 2px solid var(--bord); border-radius: 999px; padding: 12px 18px; font-size: 15px; }
+  .onglet[aria-selected="true"] { background: var(--nuit); border-color: var(--nuit); color: var(--creme); }
+
   .conseils { border-left: 10px solid var(--rose); }
-  .recap { font-weight: 600; margin: 0 0 14px; }
-  .conseils ol { margin: 0; padding-left: 22px; }
-  .conseils li { margin-bottom: 10px; font-weight: 500; }
+  .recap { background: var(--creme); border-radius: 14px; padding: 14px 16px; font-weight: 500; margin: 0 0 16px; }
+  .recap strong, .conseil strong.chiffre { font-weight: 800; }
+  .liste-conseils { display: grid; gap: 12px; grid-template-columns: 1fr; }
+  @media (min-width: 860px) { .liste-conseils { grid-template-columns: repeat(3, 1fr); } }
+  .conseil { border: 2px solid var(--bord); border-radius: 16px; padding: 14px 16px; }
+  .conseil .numero { display: inline-grid; place-items: center; width: 30px; height: 30px; border-radius: 50%; background: var(--rose); font-weight: 800; margin-bottom: 8px; }
+  .conseil h4 { margin: 0 0 6px; font-size: 15px; font-weight: 800; line-height: 1.35; }
+  .conseil p { margin: 0; color: #3B372C; font-size: 14px; font-weight: 500; }
 
   table { width: 100%; border-collapse: collapse; font-size: 14px; }
   th, td { text-align: left; padding: 10px 6px; border-bottom: 2px solid var(--bord); }
@@ -100,11 +110,17 @@
   <div class="message erreur" id="erreur" hidden></div>
 
   <div id="contenu" hidden>
+    <nav class="onglets" role="tablist" aria-label="Réseau">
+      <button class="onglet" role="tab" id="o-instagram" aria-controls="p-instagram" type="button">Instagram</button>
+      <button class="onglet" role="tab" id="o-tiktok" aria-controls="p-tiktok" type="button">TikTok</button>
+    </nav>
+
+  <div id="p-instagram" role="tabpanel" aria-labelledby="o-instagram">
     <section class="carte conseils">
       <h2>Le récap de la semaine</h2>
       <p class="sous" id="c-semaine"></p>
       <p class="recap" id="c-recap"></p>
-      <ol id="c-conseils"></ol>
+      <div class="liste-conseils" id="c-conseils"></div>
     </section>
 
     <h3 class="reseau">Instagram · @asso.novia</h3>
@@ -145,8 +161,46 @@
       </div>
     </section>
 
-    <h3 class="reseau">TikTok</h3>
-    <section class="carte" id="tiktok"></section>
+  </div>
+
+  <div id="p-tiktok" role="tabpanel" aria-labelledby="o-tiktok" hidden>
+    <p class="message" id="t-vide" hidden>Pas encore branché : les stats TikTok arriveront ici après le premier relevé (chaque jour vers 17 h 30).</p>
+    <div id="t-contenu">
+    <h3 class="reseau" id="t-titre">TikTok</h3>
+    <p class="sous-reseau" id="t-date"></p>
+    <section class="tuiles six" aria-label="Chiffres TikTok de la semaine">
+      <div class="tuile"><div class="valeur" id="t-abonnes">–</div><div class="libelle">abonnés</div><div class="detail" id="t-nouveaux"></div></div>
+      <div class="tuile"><div class="valeur" id="t-vues">–</div><div class="libelle">vues</div><div class="detail" id="t-vues-evol"></div></div>
+      <div class="tuile"><div class="valeur" id="t-jaime">–</div><div class="libelle">j'aime</div><div class="detail" id="t-jaime-evol"></div></div>
+      <div class="tuile"><div class="valeur" id="t-commentaires">–</div><div class="libelle">commentaires</div></div>
+      <div class="tuile"><div class="valeur" id="t-partages">–</div><div class="libelle">partages</div></div>
+      <div class="tuile"><div class="valeur" id="t-videos">–</div><div class="libelle">vidéos publiées</div></div>
+    </section>
+
+    <section class="grille">
+      <div class="carte">
+        <h2>Vues et j'aime</h2>
+        <p class="sous">Par semaine (date du début de semaine)</p>
+        <div class="graphique"><canvas id="tg-semaines" role="img" aria-label="Vues et j'aime TikTok par semaine"></canvas></div>
+      </div>
+      <div class="carte">
+        <h2>Abonnés</h2>
+        <p class="sous">Chaque jour, depuis le début du suivi</p>
+        <div class="graphique"><canvas id="tg-abonnes" role="img" aria-label="Abonnés TikTok par jour"></canvas></div>
+      </div>
+      <div class="carte large">
+        <h2>Vues et j'aime par jour</h2>
+        <p class="sous">Gagnés depuis le relevé de la veille</p>
+        <div class="graphique"><canvas id="tg-jours" role="img" aria-label="Vues et j'aime TikTok par jour"></canvas></div>
+      </div>
+      <div class="carte large">
+        <h2>Vidéos des 7 derniers jours</h2>
+        <p class="sous" id="t-pubs-date">Classées par vues</p>
+        <div class="defile" id="t-publications"></div>
+      </div>
+    </section>
+    </div>
+  </div>
   </div>
 </main>
 
@@ -202,6 +256,19 @@ function evolution(ligne, avant, col) {
   const p = Math.round((actuel - precedent) / precedent * 100);
   return (p > 0 ? '▲ +' : p < 0 ? '▼ ' : '= ') + p + ' % sur une semaine';
 }
+// Conseil de Muse : début de phrase (avant la 1re virgule, « : » ou point) en titre, le reste en détail
+function decouper(texte) {
+  const t = String(texte ?? '').trim();
+  const m = t.match(/^(.{15,}?)(?:\s?:\s|\.\s|,\s)(.+)$/s);
+  return m ? { titre: m[1], suite: m[2].charAt(0).toUpperCase() + m[2].slice(1) } : { titre: t, suite: '' };
+}
+// Met en gras les chiffres (« 1 840 », « +110,4 % », « 18:00 »), texte échappé avant
+function chiffresEnGras(texte) {
+  return echapper(texte).replace(/[+-]?\d[\d  ]*(?:[,.:]\d+)?(?:\s?%)?/g, n => {
+    const c = n.trimEnd();
+    return `<strong class="chiffre">${c}</strong>` + n.slice(c.length);
+  });
+}
 function remplacer(id, config) {
   if (graphiques[id]) graphiques[id].destroy();
   graphiques[id] = new Chart(document.getElementById(id), config);
@@ -212,7 +279,7 @@ const courbe = (label, data, couleur) => ({ label, data, borderColor: couleur, b
 const axes = { x: { grid: { display: false } }, y: { beginAtZero: true, ticks: { precision: 0 }, grid: { color: COULEURS.grille } } };
 
 function afficher(d) {
-  document.getElementById('maj').textContent = 'Rempli par Muse chaque dimanche à 18 h · chargé le ' +
+  document.getElementById('maj').textContent = 'Instagram par Muse, TikTok par le Cerveau, chaque jour vers 18 h · chargé le ' +
     new Date(d.miseAJour).toLocaleString('fr-FR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' });
 
   // Semaines Instagram, de la plus ancienne à la plus récente
@@ -227,9 +294,12 @@ function afficher(d) {
     .sort((a, b) => a.debut.tri.localeCompare(b.debut.tri));
   const c = conseils[conseils.length - 1];
   document.getElementById('c-semaine').textContent = c ? 'Semaine du ' + c['Semaine'].replace(' - ', ' au ') + ' · données au ' + c['Récupéré le'] : '';
-  document.getElementById('c-recap').textContent = c ? c['Récap'] : 'Pas encore de récap.';
+  document.getElementById('c-recap').innerHTML = c ? chiffresEnGras(c['Récap']) : 'Pas encore de récap.';
   document.getElementById('c-conseils').innerHTML = c
-    ? ['Conseil 1', 'Conseil 2', 'Conseil 3'].filter(k => c[k]).map(k => '<li>' + echapper(c[k]) + '</li>').join('') : '';
+    ? ['Conseil 1', 'Conseil 2', 'Conseil 3'].filter(k => c[k]).map((k, i) => {
+        const { titre, suite } = decouper(c[k]);
+        return `<article class="conseil"><span class="numero">${i + 1}</span><h4>${chiffresEnGras(titre)}</h4>${suite ? `<p>${chiffresEnGras(suite)}</p>` : ''}</article>`;
+      }).join('') : '';
 
   // Tuiles
   document.getElementById('k-date').textContent = 'Semaine du ' + der['Semaine'].replace(' - ', ' au ') + ' (lundi au dimanche 18 h) · données au ' + der['Récupéré le'];
@@ -311,13 +381,83 @@ function afficher(d) {
       scales: { x: { beginAtZero: true, grid: { color: COULEURS.grille } }, y: { grid: { display: false }, ticks: { color: COULEURS.texte, font: { weight: 600 } } } } },
   });
 
-  // TikTok : rempli chaque nuit par le Cerveau (API officielle, SourceTikTok.gs)
-  const t = d.tiktok;
-  document.getElementById('tiktok').innerHTML = (t && t.length)
-    ? `<h2>Semaine du ${echapper(t[t.length - 1]['Semaine'] || '')}</h2><div class="tuiles" style="margin-top:12px">${Object.entries(t[t.length - 1])
-        .filter(([k]) => k !== 'Semaine' && k !== 'Récupéré le').map(([k, v]) => `<div class="tuile"><div class="valeur">${nombre(nb(v))}</div><div class="libelle">${echapper(k)}</div></div>`).join('')}</div>`
-    : '<p class="vide">Pas encore branché : les stats TikTok arriveront ici.</p>';
+  afficherTikTok(d);
 }
+
+// TikTok : onglets « TikTok », « TikTok Quotidien » et « TikTok Publications », écrits chaque jour par le Cerveau
+function afficherTikTok(d) {
+  const vide = !(d.tiktok && d.tiktok.length);
+  document.getElementById('t-vide').hidden = !vide;
+  document.getElementById('t-contenu').hidden = vide;
+  if (vide) return;
+
+  const semaines = d.tiktok.map(l => ({ ...l, debut: debutSemaine(l['Semaine']) }))
+    .sort((a, b) => a.debut.tri.localeCompare(b.debut.tri));
+  const der = semaines[semaines.length - 1];
+  const avant = semaines[semaines.length - 2] || {};
+  document.getElementById('t-date').textContent = 'Semaine du ' + der['Semaine'].replace(' - ', ' au ') + ' (lundi au dimanche) · données au ' + der['Récupéré le'];
+  document.getElementById('t-abonnes').textContent = nombre(nb(der['Abonnés']));
+  const nouveaux = nb(der['Nouveaux abonnés']);
+  document.getElementById('t-nouveaux').textContent = nouveaux === null ? '' : (nouveaux >= 0 ? '+' : '') + nouveaux + ' cette semaine';
+  document.getElementById('t-vues').textContent = nombre(nb(der['Vues']));
+  document.getElementById('t-vues-evol').textContent = evolution(der, avant, 'Vues');
+  document.getElementById('t-jaime').textContent = nombre(nb(der["J'aime"]));
+  document.getElementById('t-jaime-evol').textContent = evolution(der, avant, "J'aime");
+  document.getElementById('t-commentaires').textContent = nombre(nb(der['Commentaires']));
+  document.getElementById('t-partages').textContent = nombre(nb(der['Partages']));
+  document.getElementById('t-videos').textContent = nombre(nb(der['Nb vidéos']));
+
+  remplacer('tg-semaines', {
+    type: 'line',
+    data: { labels: semaines.map(s => s.debut.court), datasets: [
+      courbe('Vues', semaines.map(s => nb(s['Vues'])), COULEURS.serie1),
+      courbe("J'aime", semaines.map(s => nb(s["J'aime"])), COULEURS.serie2),
+    ] },
+    options: { maintainAspectRatio: false, plugins: { legend: legende }, interaction: { mode: 'index', intersect: false }, scales: axes },
+  });
+  const jours = (d.tiktokQuotidien || []).slice().sort((a, b) => dateFr(a['Jour']) - dateFr(b['Jour']));
+  const joursLabels = jours.map(j => j['Jour'].slice(0, 5));
+  remplacer('tg-jours', {
+    type: 'line',
+    data: { labels: joursLabels, datasets: [
+      courbe('Vues', jours.map(j => nb(j['Vues'])), COULEURS.serie1),
+      courbe("J'aime", jours.map(j => nb(j["J'aime"])), COULEURS.serie2),
+    ] },
+    options: { maintainAspectRatio: false, plugins: { legend: legende }, interaction: { mode: 'index', intersect: false }, scales: axes },
+  });
+  remplacer('tg-abonnes', {
+    type: 'line',
+    data: { labels: joursLabels, datasets: [courbe('Abonnés', jours.map(j => nb(j['Abonnés'])), COULEURS.serie1)] },
+    options: { maintainAspectRatio: false, plugins: { legend: { display: false } }, scales: { ...axes, y: { ...axes.y, beginAtZero: false } } },
+  });
+
+  const ilYa7Jours = Date.now() - 7 * 24 * 3600 * 1000;
+  const pubs = dernierReleve(d.tiktokPublications || []).filter(p => dateFr(p['Date']) >= ilYa7Jours)
+    .sort((a, b) => (nb(b['Vues']) || 0) - (nb(a['Vues']) || 0));
+  const colonnes = ['Vues', "J'aime", 'Commentaires', 'Partages'];
+  document.getElementById('t-pubs-date').textContent = 'Classées par vues' + (pubs[0] ? ' · données au ' + pubs[0]['Récupéré le'] : '');
+  document.getElementById('t-publications').innerHTML = pubs.length ? `
+    <table>
+      <thead><tr><th>Date</th><th>Vidéo</th>${colonnes.map(k => `<th class="num">${k}</th>`).join('')}<th></th></tr></thead>
+      <tbody>${pubs.map(p => `<tr>
+        <td>${echapper(p['Date'])}</td>
+        <td>${echapper(p['Description'])}</td>
+        ${colonnes.map(k => `<td class="num">${nombre(nb(p[k]))}</td>`).join('')}
+        <td>${/^https:\/\/(www\.)?tiktok\.com\//.test(p['Lien']) ? `<a href="${echapper(p['Lien'])}" target="_blank" rel="noopener">Voir</a>` : ''}</td>
+      </tr>`).join('')}</tbody>
+    </table>` : '<p class="vide">Aucune vidéo ces 7 derniers jours.</p>';
+}
+
+// Onglets Instagram / TikTok (gardé dans l'adresse : stats-com.html#tiktok)
+function choisirOnglet(nom) {
+  ['instagram', 'tiktok'].forEach(n => {
+    document.getElementById('o-' + n).setAttribute('aria-selected', n === nom);
+    document.getElementById('p-' + n).hidden = n !== nom;
+  });
+  history.replaceState(null, '', '#' + nom);
+}
+['instagram', 'tiktok'].forEach(n => document.getElementById('o-' + n).addEventListener('click', () => choisirOnglet(n)));
+choisirOnglet(location.hash === '#tiktok' ? 'tiktok' : 'instagram');
 
 async function charger() {
   const bouton = document.getElementById('actualiser');
