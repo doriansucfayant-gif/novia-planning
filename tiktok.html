@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Connexion TikTok · NovIA</title>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@500;800&display=swap" rel="stylesheet">
+<style>
+  body { margin: 0; min-height: 100vh; display: grid; place-items: center; background: #FFF6E4; color: #000; font-family: 'Montserrat', Arial, sans-serif; }
+  main { max-width: 520px; margin: 24px; padding: 28px; background: #FFF; border-left: 6px solid #C2126B; border-radius: 16px; }
+  h1 { font-weight: 800; font-size: 22px; margin: 0 0 12px; }
+  p { font-weight: 500; line-height: 1.5; }
+  code { display: block; padding: 12px; background: #FFF6E4; border-radius: 10px; word-break: break-all; font-size: 14px; }
+  button { margin-top: 12px; padding: 10px 18px; border: 0; border-radius: 999px; background: #2E2545; color: #FFF6E4; font: 800 15px 'Montserrat', Arial, sans-serif; cursor: pointer; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Connexion TikTok</h1>
+  <div id="ok" hidden>
+    <p>Copie ce code et colle-le dans la propriété <strong>TIKTOK_CODE</strong> du script « Cerveau NovIA - Sync ». Il expire vite : fais-le tout de suite.</p>
+    <code id="code"></code>
+    <button id="copier" type="button">Copier le code</button>
+  </div>
+  <p id="erreur" hidden></p>
+</main>
+<script>
+const p = new URLSearchParams(location.search);
+const code = p.get('code');
+if (code) {
+  document.getElementById('code').textContent = code;
+  document.getElementById('ok').hidden = false;
+  document.getElementById('copier').addEventListener('click', async () => {
+    await navigator.clipboard.writeText(code);
+    document.getElementById('copier').textContent = 'Copié ✓';
+  });
+} else {
+  const e = document.getElementById('erreur');
+  e.textContent = 'Pas de code reçu de TikTok' + (p.get('error_description') ? ' : ' + p.get('error_description') : '.') + ' Recommence depuis le lien du script.';
+  e.hidden = false;
+}
+</script>
+</body>
+</html>

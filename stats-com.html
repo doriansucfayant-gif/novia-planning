@@ -311,11 +311,11 @@ function afficher(d) {
       scales: { x: { beginAtZero: true, grid: { color: COULEURS.grille } }, y: { grid: { display: false }, ticks: { color: COULEURS.texte, font: { weight: 600 } } } } },
   });
 
-  // TikTok : branché plus tard par l'API officielle
+  // TikTok : rempli chaque nuit par le Cerveau (API officielle, SourceTikTok.gs)
   const t = d.tiktok;
   document.getElementById('tiktok').innerHTML = (t && t.length)
-    ? `<h2>Dernière semaine</h2><div class="tuiles" style="margin-top:12px">${Object.entries(t[t.length - 1])
-        .filter(([k]) => k !== 'Semaine').map(([k, v]) => `<div class="tuile"><div class="valeur">${nombre(nb(v))}</div><div class="libelle">${echapper(k)}</div></div>`).join('')}</div>`
+    ? `<h2>Semaine du ${echapper(t[t.length - 1]['Semaine'] || '')}</h2><div class="tuiles" style="margin-top:12px">${Object.entries(t[t.length - 1])
+        .filter(([k]) => k !== 'Semaine' && k !== 'Récupéré le').map(([k, v]) => `<div class="tuile"><div class="valeur">${nombre(nb(v))}</div><div class="libelle">${echapper(k)}</div></div>`).join('')}</div>`
     : '<p class="vide">Pas encore branché : les stats TikTok arriveront ici.</p>';
 }
 
