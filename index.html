@@ -130,11 +130,17 @@
           </span>
           <span><b>Statistiques</b><span class="desc">Les stats Instagram et TikTok du pôle Com</span></span>
         </a>
+        <a class="tile" href="#cerveau" style="--c:#B89FD4">
+          <span class="icon">
+            <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#000" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="2.5"/><circle cx="4.5" cy="6" r="1.8"/><circle cx="19.5" cy="6" r="1.8"/><circle cx="5" cy="18.5" r="1.8"/><circle cx="19" cy="18.5" r="1.8"/><path d="M6 7l4.2 3.6M18 7l-4.2 3.6M6.4 17.3l3.8-3.6M17.6 17.3l-3.8-3.6"/></svg>
+          </span>
+          <span><b>Carte du Cerveau</b><span class="desc">Les pôles et leurs liens, en 3D</span></span>
+        </a>
       </nav>
     </div>
   </div>
 
-  <!-- INTERFACE D'UNE APPLI (Planning, Réunions, Prospection, Statistiques ou Radar IA) -->
+  <!-- INTERFACE D'UNE APPLI (Planning, Réunions, Prospection, Statistiques, Radar IA ou Carte du Cerveau) -->
   <div id="app" class="view" hidden>
     <div class="topbar">
       <a class="back" href="#">← Accueil</a>
@@ -186,6 +192,10 @@ const APPS = {
   statscom: {
     title: 'Statistiques pôle Com',
     url: 'stats-com.html',
+  },
+  cerveau: {
+    title: 'Carte du Cerveau',
+    url: 'cerveau.html',
   },
   veille: { // les notifications du Radar IA ouvrent directement cette page (#veille)
     title: 'Radar IA',
