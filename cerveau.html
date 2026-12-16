@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Carte du Cerveau</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--fond:#05040A;--creme:#FFF6E4;--gris:#B9B4CC;--trait:rgba(255,246,228,.14)}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:var(--fond);color:var(--creme);font-family:Montserrat,system-ui,sans-serif;overflow:hidden}
+#scene{position:fixed;inset:0;touch-action:none}
+.barre{position:fixed;left:0;right:0;display:flex;gap:8px;padding:12px;justify-content:center;flex-wrap:wrap;pointer-events:none}
+.barre>*{pointer-events:auto}
+#vues{top:0}
+#aller{bottom:0;padding-bottom:max(12px,env(safe-area-inset-bottom));flex-wrap:nowrap;justify-content:flex-start;overflow-x:auto;scrollbar-width:none}
+#aller::-webkit-scrollbar{display:none}
+#aller button{flex:none}
+@media (min-width:900px){#aller{justify-content:center}}
+button{font:700 13px Montserrat,sans-serif;color:var(--creme);background:rgba(18,14,28,.72);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border:1px solid var(--trait);border-radius:999px;padding:0 16px;min-height:44px;cursor:pointer}
+button:hover{border-color:rgba(255,246,228,.45)}
+button[aria-pressed=true]{background:var(--creme);color:#120E1C}
+button:focus-visible{outline:3px solid #99F0FF;outline-offset:2px}
+#aller button{min-height:40px;padding:0 12px;font-size:12px}
+#aller button::before{content:"";display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--c);margin-right:7px;vertical-align:0}
+#styles button{min-height:36px;font-size:12px;padding:0 12px}
+#aide{position:fixed;left:50%;transform:translateX(-50%);top:70px;font-size:12px;color:var(--gris);pointer-events:none;text-align:center;transition:opacity 1s}
+</style>
+</head>
+<body>
+<canvas id="scene" aria-label="Carte du Cerveau NovIA en 3D : seulement les pôles, le centre et les liens"></canvas>
+<nav class="barre" id="vues" aria-label="Vue">
+  <button data-v="synapses" aria-pressed="true">Synapses</button>
+  <button data-v="verre" aria-pressed="false">Sphère</button>
+  <button data-v="molecule" aria-pressed="false">Molécule</button>
+</nav>
+<div id="aide">Glisse pour tourner · pince ou molette pour zoomer · deux doigts ou clic droit pour déplacer</div>
+<nav class="barre" id="aller" aria-label="Aller à"></nav>
+<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/build/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/controls/OrbitControls.js"></script>
+<script>
+// Fichier sans aucun texte de note (pôle, sorte de note, liens), publié par le site du Cerveau à chaque mise à jour.
+const SOURCE="https://cerveau-novia.novia-partenariats.workers.dev/carte-donnees.json";
+const POLES=["novia","bureau","edition","communication","conference","formation","finance","inter-poles"];
+const NOMS=["NovIA","Bureau","Édition","Communication","Conférence","Formation","Finance","Inter-pôles"];
+const COUL=["#FFF6E4","#FFE45C","#8B73FF","#FF6A3D","#FF2E93","#C8F25A","#99F0FF","#A9A4C4"];
+const reduit=matchMedia("(prefers-reduced-motion: reduce)").matches;
+// données anonymes : [pôle, sorte] sorte 0 centre, 1 pôle, 2 fiche, 3 note auto
+let N,L;
+function demarrer(D){
+N=D.n.map(([p,k],i)=>({i,p,k,nb:[]}));L=D.l;L.forEach(([a,b])=>{N[a].nb.push(b);N[b].nb.push(a)});
+function alea(s){return()=>{s|=0;s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+const fib=(k,n)=>{const y=1-2*(k+.5)/n,r=Math.sqrt(1-y*y),t=k*2.39996;return new THREE.Vector3(r*Math.cos(t),y,r*Math.sin(t))};
+const DIR=POLES.map((_,k)=>k===0?new THREE.Vector3():fib(k-1,7));
+
+// moteur
+const cv=document.getElementById("scene");
+const R=new THREE.WebGLRenderer({canvas:cv,antialias:true});R.setPixelRatio(Math.min(devicePixelRatio,2));
+const S=new THREE.Scene();S.fog=new THREE.FogExp2(0x05040A,.0009);S.add(new THREE.AmbientLight(0xffffff,.35));const soleil=new THREE.DirectionalLight(0xffffff,1.1);soleil.position.set(300,400,500);S.add(soleil);const coeur=new THREE.PointLight(0xFFF6E4,1.6,900);S.add(coeur);
+const cam=new THREE.PerspectiveCamera(55,1,1,8000);cam.position.set(0,120,520);
+const C=new THREE.OrbitControls(cam,cv);C.enableDamping=true;C.dampingFactor=.07;C.autoRotate=!reduit;C.autoRotateSpeed=.45;C.minDistance=30;C.maxDistance=1800;C.screenSpacePanning=true;
+C.addEventListener("start",()=>{C.autoRotate=false;document.getElementById("aide").style.opacity=0});
+function taille(){const w=innerWidth,h=innerHeight;R.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix()}addEventListener("resize",taille);taille();
+
+// points lumineux (taille + couleur par point)
+const matPts=new THREE.ShaderMaterial({uniforms:{uS:{value:1},uT:{value:0}},transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,
+  vertexShader:`attribute float taille;attribute vec3 couleur;attribute float phase;uniform float uS;uniform float uT;varying vec3 vC;varying float vB;
+  void main(){vC=couleur;vB=.82+.18*sin(uT*1.6+phase);vec4 mv=modelViewMatrix*vec4(position,1.);gl_PointSize=taille*uS*vB*(900./-mv.z);gl_Position=projectionMatrix*mv;}`,
+  fragmentShader:`varying vec3 vC;varying float vB;void main(){float d=length(gl_PointCoord-.5)*2.;if(d>1.)discard;float c=smoothstep(.28,0.,d);float g=exp(-d*d*5.)*.55;gl_FragColor=vec4(mix(vC,vec3(1.),c*.7)*(c+g)*vB,1.);}`});
+function nuage(liste){const g=new THREE.BufferGeometry(),n=liste.length,pos=new Float32Array(n*3),col=new Float32Array(n*3),t=new Float32Array(n),ph=new Float32Array(n);
+  liste.forEach((q,i)=>{pos.set([q.v.x,q.v.y,q.v.z],i*3);const c=new THREE.Color(q.c);col.set([c.r,c.g,c.b],i*3);t[i]=q.t;ph[i]=q.ph||i});
+  g.setAttribute("position",new THREE.BufferAttribute(pos,3));g.setAttribute("couleur",new THREE.BufferAttribute(col,3));g.setAttribute("taille",new THREE.BufferAttribute(t,1));g.setAttribute("phase",new THREE.BufferAttribute(ph,1));
+  return new THREE.Points(g,matPts)}
+function traits(segs,op){const g=new THREE.BufferGeometry(),pos=[],col=[];segs.forEach(([a,b,ca,cb])=>{pos.push(a.x,a.y,a.z,b.x,b.y,b.z);const A=new THREE.Color(ca),B=new THREE.Color(cb||ca);col.push(A.r,A.g,A.b,B.r,B.g,B.b)});
+  g.setAttribute("position",new THREE.Float32BufferAttribute(pos,3));g.setAttribute("color",new THREE.Float32BufferAttribute(col,3));
+  return new THREE.LineSegments(g,new THREE.LineBasicMaterial({vertexColors:true,transparent:true,opacity:op,blending:THREE.AdditiveBlending,depthWrite:false}))}
+function etiquette(txt,coul,h){const c=document.createElement("canvas"),x=c.getContext("2d");x.font="800 64px Montserrat, sans-serif";const w=Math.ceil(x.measureText(txt).width)+40;c.width=w;c.height=96;
+  x.font="800 64px Montserrat, sans-serif";x.shadowColor=coul;x.shadowBlur=18;x.fillStyle=coul;x.textBaseline="middle";x.fillText(txt,20,50);
+  const s=new THREE.Sprite(new THREE.SpriteMaterial({map:new THREE.CanvasTexture(c),transparent:true,depthWrite:false}));s.scale.set(h*w/96,h,1);return s}
+const sortes=n=>n.k===0?34:n.k===1?18:n.k===2?7+Math.sqrt(n.nb.length)*1.6:4;
+
+
+function bezier(A,B,lift){const m=A.clone().add(B).multiplyScalar(.5);const c=m.clone().add(m.clone().normalize().multiplyScalar(lift));const pts=[];for(let k=0;k<=12;k++){const t=k/12,u=1-t;pts.push(A.clone().multiplyScalar(u*u).add(c.clone().multiplyScalar(2*u*t)).add(B.clone().multiplyScalar(t*t)))}return pts}
+function polylignes(chemins,op,add){const segs=[];chemins.forEach(([pts,ca,cb])=>{for(let k=1;k<pts.length;k++)segs.push([pts[k-1],pts[k],ca,cb])});const l=traits(segs,op);if(add===false)l.material.blending=THREE.NormalBlending;return l}
+function impulsions(chemins,nb,coul){const g=new THREE.BufferGeometry(),pos=new Float32Array(nb*3),col=new Float32Array(nb*3),t=new Float32Array(nb).fill(10),ph=new Float32Array(nb);
+  g.setAttribute("position",new THREE.BufferAttribute(pos,3));g.setAttribute("couleur",new THREE.BufferAttribute(col,3));g.setAttribute("taille",new THREE.BufferAttribute(t,1));g.setAttribute("phase",new THREE.BufferAttribute(ph,1));
+  const st=[];for(let k=0;k<nb;k++)st.push({c:Math.floor(Math.random()*chemins.length),t:Math.random(),v:.004+Math.random()*.006});
+  const pts=new THREE.Points(g,matPts);
+  pts.userData.maj=()=>{st.forEach((s,k)=>{s.t+=s.v;if(s.t>1){s.t=0;s.c=Math.floor(Math.random()*chemins.length)}const ch=chemins[s.c][0],f=s.t*(ch.length-1),i=Math.floor(f),q=ch[i].clone().lerp(ch[Math.min(i+1,ch.length-1)],f-i);pos.set([q.x,q.y,q.z],k*3);const c=new THREE.Color(coul||chemins[s.c][1]);col.set([c.r,c.g,c.b],k*3)});g.attributes.position.needsUpdate=true;g.attributes.couleur.needsUpdate=true};
+  return pts}
+function boules(P,rayon,couleur,mat){const geo=new THREE.SphereGeometry(1,16,12);const m=new THREE.InstancedMesh(geo,mat,P.length);const o=new THREE.Object3D();
+  P.forEach((p,i)=>{o.position.copy(p);o.scale.setScalar(rayon(i));o.updateMatrix();m.setMatrixAt(i,o.matrix);m.setColorAt(i,new THREE.Color(couleur(i)))});return m}
+function tiges(paires,r,mat){const geo=new THREE.CylinderGeometry(r,r,1,6,1,true);const m=new THREE.InstancedMesh(geo,mat,paires.length);const o=new THREE.Object3D(),up=new THREE.Vector3(0,1,0);
+  paires.forEach(([A,B,c],i)=>{const d=B.clone().sub(A);o.position.copy(A).add(B).multiplyScalar(.5);o.quaternion.setFromUnitVectors(up,d.clone().normalize());o.scale.set(1,d.length(),1);o.updateMatrix();m.setMatrixAt(i,o.matrix);m.setColorAt(i,new THREE.Color(c))});return m}
+// placements
+function reseau(){const rnd=alea(7);const P=N.map(n=>DIR[n.p].clone().multiplyScalar(n.k===0?0:n.k===1?110:150).add(new THREE.Vector3(rnd()-.5,rnd()-.5,rnd()-.5).multiplyScalar(80)));const V=N.map(()=>new THREE.Vector3());
+  for(let it=0;it<220;it++){const al=1-it/220;
+    for(let i=0;i<N.length;i++)for(let j=i+1;j<N.length;j++){const d=P[j].clone().sub(P[i]),l2=d.lengthSq()+1;if(l2>16000)continue;d.multiplyScalar(120/l2*al);V[i].sub(d);V[j].add(d)}
+    L.forEach(([a,b])=>{const d=P[b].clone().sub(P[a]),l=d.length()+.01;d.multiplyScalar((l-(N[a].k<2||N[b].k<2?70:30))/l*.03*al);V[a].add(d);V[b].sub(d)});
+    N.forEach((n,i)=>{const cible=DIR[n.p].clone().multiplyScalar(n.k===0?0:n.k===1?100:170);V[i].add(cible.sub(P[i]).multiplyScalar(.025*al));if(n.k===0)P[i].set(0,0,0);P[i].add(V[i].multiplyScalar(.55))})}
+  const g=new THREE.Group(),st=STYLE.reseau;
+  if(st===1){// molécule : billes mates et tiges
+    const mat=new THREE.MeshStandardMaterial({roughness:.35,metalness:.15});
+    g.add(boules(P,i=>N[i].k===0?16:N[i].k===1?9:N[i].k===2?3.2+Math.sqrt(N[i].nb.length)*.7:2,i=>COUL[N[i].p],mat));
+    g.add(tiges(L.map(([a,b])=>[P[a],P[b],N[a].k<N[b].k?COUL[N[a].p]:COUL[N[b].p]]),.35,new THREE.MeshStandardMaterial({roughness:.6,transparent:true,opacity:.55})))}
+  if(st===2){// synapses : liens courbes et signaux qui circulent
+    const ch=L.map(([a,b])=>[bezier(P[a],P[b],25),COUL[N[a].p],COUL[N[b].p]]);g.add(polylignes(ch,.22));
+    g.add(nuage(N.map((n,i)=>({v:P[i],c:COUL[n.p],t:sortes(n)*.7}))));g.add(nuage([{v:new THREE.Vector3(),c:"#FF2E93",t:90,ph:0}]));g.add(impulsions(ch,160,"#FFFFFF"))}
+  return{g,P,fond:st===1?0x0B1220:0x08020A,cibles:POLES.map((_,k)=>moyenne(P,N.filter(n=>n.p===k).map(n=>n.i)))}}
+
+function sphere(){const rnd=alea(11),Rr=170;const P=N.map(n=>{if(n.p===0)return new THREE.Vector3((rnd()-.5)*30,(rnd()-.5)*30,(rnd()-.5)*30).multiplyScalar(n.k===0?0:1);
+    const d=DIR[n.p].clone(),a=(n.k===1?0:n.k===2?.32:.5)*Math.sqrt(rnd()),t=rnd()*6.283;const u=new THREE.Vector3(0,1,0).cross(d).normalize(),w=d.clone().cross(u);
+    return d.multiplyScalar(Math.cos(a)).add(u.multiplyScalar(Math.sin(a)*Math.cos(t))).add(w.multiplyScalar(Math.sin(a)*Math.sin(t))).normalize().multiplyScalar(n.k===1?Rr+22:n.k===2?Rr+6:Rr)});
+  const g=new THREE.Group();
+  {const segs=[];
+    L.forEach(([a,b])=>{const A=P[a],B=P[b];if(N[a].p===0||N[b].p===0||A.angleTo(B)>1.1){segs.push([A,B,COUL[N[a].p],COUL[N[b].p]]);return}
+      const ang=A.angleTo(B),n=Math.max(2,Math.ceil(ang*14));let prev=A;for(let k=1;k<=n;k++){const t=k/n;const q=A.clone().normalize().lerp(B.clone().normalize(),t).normalize().multiplyScalar(Rr*(1+.1*ang*Math.sin(Math.PI*t))+(A.length()-Rr)*(1-t)+(B.length()-Rr)*t);segs.push([prev,q,COUL[N[a].p],COUL[N[b].p]]);prev=q}});
+    g.add(traits(segs,.2));
+    g.add(new THREE.Mesh(new THREE.IcosahedronGeometry(Rr-4,3),new THREE.MeshBasicMaterial({color:0x6A4BFF,wireframe:true,transparent:true,opacity:.07,depthWrite:false})));
+    const grille=[];for(let k=0;k<1400;k++)grille.push({v:fib(k,1400).multiplyScalar(Rr-4),c:"#3A3360",t:1.6});g.add(nuage(grille));
+    g.add(nuage(N.map((n,i)=>({v:P[i],c:COUL[n.p],t:sortes(n)}))));g.add(nuage([{v:new THREE.Vector3(),c:"#FFF6E4",t:110,ph:0}]))}
+  return{g,P,fond:0x05040A,cibles:POLES.map((_,k)=>k===0?new THREE.Vector3():DIR[k].clone().multiplyScalar(Rr))}}
+
+function moyenne(P,ids){const v=new THREE.Vector3();ids.forEach(i=>v.add(P[i]));return ids.length?v.divideScalar(ids.length):v}
+
+// vues + étiquettes de pôles
+const VUES={synapses:()=>{STYLE.reseau=2;return reseau()},verre:sphere,molecule:()=>{STYLE.reseau=1;return reseau()}};let cur=null,cibles=[],vueCour="synapses";const STYLE={reseau:2};
+function montre(nom,garder){vueCour=nom;if(cur)S.remove(cur);const r=VUES[nom]();cur=r.g;cibles=r.cibles;R.setClearColor(r.fond);S.fog.color.setHex(r.fond);
+  POLES.forEach((_,k)=>{const e=etiquette(NOMS[k],COUL[k],(k===0?16:13)*1);const p=cibles[k].clone();if(k===0)p.y+=28;else p.add(p.clone().normalize().multiplyScalar(40));e.position.copy(p);cur.add(e)});
+  S.add(cur);if(!garder)vole(new THREE.Vector3(),520);
+  document.querySelectorAll("#vues button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.v===nom))}
+// déplacements doux
+let anim=null;
+function vole(cible,dist){if(cam.aspect<1)dist*=1+(1-cam.aspect)*1.3;const dir=cam.position.clone().sub(C.target).normalize();if(cible.lengthSq()>1)dir.copy(cible.clone().normalize().add(new THREE.Vector3(0,.25,0)).normalize());
+  const p0=cam.position.clone(),t0=C.target.clone(),p1=cible.clone().add(dir.multiplyScalar(dist)),d=reduit?1:900,start=performance.now();
+  anim=now=>{let t=Math.min(1,(now-start)/d);t=t<.5?2*t*t:1-Math.pow(-2*t+2,2)/2;cam.position.lerpVectors(p0,p1,t);C.target.lerpVectors(t0,cible,t);if(t>=1)anim=null}}
+const aller=document.getElementById("aller");
+aller.innerHTML=POLES.map((_,k)=>`<button data-k="${k}" style="--c:${COUL[k]}">${k===0?"Centre":NOMS[k]}</button>`).join("");
+aller.onclick=e=>{const b=e.target.closest("button");if(!b)return;const k=+b.dataset.k;C.autoRotate=false;vole(cibles[k].clone(),k===0?520:180)};
+document.getElementById("vues").onclick=e=>{const b=e.target.closest("button");if(b)montre(b.dataset.v)};
+montre("synapses");
+function boucle(now){requestAnimationFrame(boucle);if(anim)anim(now);matPts.uniforms.uT.value=reduit?0:now/1000;matPts.uniforms.uS.value=R.getPixelRatio();if(cur){const t=reduit?0:now/1000;cur.traverse(o=>{if(o.userData.maj)o.userData.maj(t)});if(cur.userData.maj)cur.userData.maj(t)}C.update();R.render(S,cam)}
+requestAnimationFrame(boucle);
+setTimeout(()=>document.getElementById("aide").style.opacity=0,6000);
+}
+fetch(SOURCE).then(r=>{if(!r.ok)throw new Error("HTTP "+r.status);return r.json()}).then(demarrer).catch(e=>{document.getElementById("aide").textContent="Carte indisponible pour le moment ("+e.message+").";console.error(e)});
+
+</script>
+</body>
+</html>
