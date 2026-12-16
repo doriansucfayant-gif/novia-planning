@@ -10,7 +10,7 @@
 :root{--fond:#05040A;--creme:#FFF6E4;--gris:#B9B4CC;--trait:rgba(255,246,228,.14)}
 *{box-sizing:border-box}
 html,body{margin:0;height:100%;background:var(--fond);color:var(--creme);font-family:Montserrat,system-ui,sans-serif;overflow:hidden}
-#scene{position:fixed;inset:0;touch-action:none}
+#scene{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}
 .barre{position:fixed;left:0;right:0;display:flex;gap:8px;padding:12px;justify-content:center;flex-wrap:wrap;pointer-events:none}
 .barre>*{pointer-events:auto}
 #vues{top:0}
@@ -33,7 +33,7 @@ button:focus-visible{outline:3px solid #99F0FF;outline-offset:2px}
 <nav class="barre" id="vues" aria-label="Vue">
   <button data-v="synapses" aria-pressed="true">Synapses</button>
   <button data-v="verre" aria-pressed="false">Sphère</button>
-  <button data-v="molecule" aria-pressed="false">Molécule</button>
+  <button data-v="ciel" aria-pressed="false">Constellation</button>
 </nav>
 <div id="aide">Glisse pour tourner · pince ou molette pour zoomer · deux doigts ou clic droit pour déplacer</div>
 <nav class="barre" id="aller" aria-label="Aller à"></nav>
@@ -61,7 +61,7 @@ const S=new THREE.Scene();S.fog=new THREE.FogExp2(0x05040A,.0009);S.add(new THRE
 const cam=new THREE.PerspectiveCamera(55,1,1,8000);cam.position.set(0,120,520);
 const C=new THREE.OrbitControls(cam,cv);C.enableDamping=true;C.dampingFactor=.07;C.autoRotate=!reduit;C.autoRotateSpeed=.45;C.minDistance=30;C.maxDistance=1800;C.screenSpacePanning=true;
 C.addEventListener("start",()=>{C.autoRotate=false;document.getElementById("aide").style.opacity=0});
-function taille(){const w=innerWidth,h=innerHeight;R.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix()}addEventListener("resize",taille);taille();
+function taille(){const w=cv.clientWidth,h=cv.clientHeight;if(!w||!h)return;R.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix()}addEventListener("resize",taille);taille();
 
 // points lumineux (taille + couleur par point)
 const matPts=new THREE.ShaderMaterial({uniforms:{uS:{value:1},uT:{value:0}},transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,
@@ -89,10 +89,6 @@ function impulsions(chemins,nb,coul){const g=new THREE.BufferGeometry(),pos=new 
   const pts=new THREE.Points(g,matPts);
   pts.userData.maj=()=>{st.forEach((s,k)=>{s.t+=s.v;if(s.t>1){s.t=0;s.c=Math.floor(Math.random()*chemins.length)}const ch=chemins[s.c][0],f=s.t*(ch.length-1),i=Math.floor(f),q=ch[i].clone().lerp(ch[Math.min(i+1,ch.length-1)],f-i);pos.set([q.x,q.y,q.z],k*3);const c=new THREE.Color(coul||chemins[s.c][1]);col.set([c.r,c.g,c.b],k*3)});g.attributes.position.needsUpdate=true;g.attributes.couleur.needsUpdate=true};
   return pts}
-function boules(P,rayon,couleur,mat){const geo=new THREE.SphereGeometry(1,16,12);const m=new THREE.InstancedMesh(geo,mat,P.length);const o=new THREE.Object3D();
-  P.forEach((p,i)=>{o.position.copy(p);o.scale.setScalar(rayon(i));o.updateMatrix();m.setMatrixAt(i,o.matrix);m.setColorAt(i,new THREE.Color(couleur(i)))});return m}
-function tiges(paires,r,mat){const geo=new THREE.CylinderGeometry(r,r,1,6,1,true);const m=new THREE.InstancedMesh(geo,mat,paires.length);const o=new THREE.Object3D(),up=new THREE.Vector3(0,1,0);
-  paires.forEach(([A,B,c],i)=>{const d=B.clone().sub(A);o.position.copy(A).add(B).multiplyScalar(.5);o.quaternion.setFromUnitVectors(up,d.clone().normalize());o.scale.set(1,d.length(),1);o.updateMatrix();m.setMatrixAt(i,o.matrix);m.setColorAt(i,new THREE.Color(c))});return m}
 // placements
 function reseau(){const rnd=alea(7);const P=N.map(n=>DIR[n.p].clone().multiplyScalar(n.k===0?0:n.k===1?110:150).add(new THREE.Vector3(rnd()-.5,rnd()-.5,rnd()-.5).multiplyScalar(80)));const V=N.map(()=>new THREE.Vector3());
   for(let it=0;it<220;it++){const al=1-it/220;
@@ -100,14 +96,10 @@ function reseau(){const rnd=alea(7);const P=N.map(n=>DIR[n.p].clone().multiplySc
     L.forEach(([a,b])=>{const d=P[b].clone().sub(P[a]),l=d.length()+.01;d.multiplyScalar((l-(N[a].k<2||N[b].k<2?70:30))/l*.03*al);V[a].add(d);V[b].sub(d)});
     N.forEach((n,i)=>{const cible=DIR[n.p].clone().multiplyScalar(n.k===0?0:n.k===1?100:170);V[i].add(cible.sub(P[i]).multiplyScalar(.025*al));if(n.k===0)P[i].set(0,0,0);P[i].add(V[i].multiplyScalar(.55))})}
   const g=new THREE.Group(),st=STYLE.reseau;
-  if(st===1){// molécule : billes mates et tiges
-    const mat=new THREE.MeshStandardMaterial({roughness:.35,metalness:.15});
-    g.add(boules(P,i=>N[i].k===0?16:N[i].k===1?9:N[i].k===2?3.2+Math.sqrt(N[i].nb.length)*.7:2,i=>COUL[N[i].p],mat));
-    g.add(tiges(L.map(([a,b])=>[P[a],P[b],N[a].k<N[b].k?COUL[N[a].p]:COUL[N[b].p]]),.35,new THREE.MeshStandardMaterial({roughness:.6,transparent:true,opacity:.55})))}
   if(st===2){// synapses : liens courbes et signaux qui circulent
     const ch=L.map(([a,b])=>[bezier(P[a],P[b],25),COUL[N[a].p],COUL[N[b].p]]);g.add(polylignes(ch,.22));
     g.add(nuage(N.map((n,i)=>({v:P[i],c:COUL[n.p],t:sortes(n)*.7}))));g.add(nuage([{v:new THREE.Vector3(),c:"#FF2E93",t:90,ph:0}]));g.add(impulsions(ch,160,"#FFFFFF"))}
-  return{g,P,fond:st===1?0x0B1220:0x08020A,cibles:POLES.map((_,k)=>moyenne(P,N.filter(n=>n.p===k).map(n=>n.i)))}}
+  return{g,P,fond:0x08020A,cibles:POLES.map((_,k)=>moyenne(P,N.filter(n=>n.p===k).map(n=>n.i)))}}
 
 function sphere(){const rnd=alea(11),Rr=170;const P=N.map(n=>{if(n.p===0)return new THREE.Vector3((rnd()-.5)*30,(rnd()-.5)*30,(rnd()-.5)*30).multiplyScalar(n.k===0?0:1);
     const d=DIR[n.p].clone(),a=(n.k===1?0:n.k===2?.32:.5)*Math.sqrt(rnd()),t=rnd()*6.283;const u=new THREE.Vector3(0,1,0).cross(d).normalize(),w=d.clone().cross(u);
@@ -122,22 +114,46 @@ function sphere(){const rnd=alea(11),Rr=170;const P=N.map(n=>{if(n.p===0)return 
     g.add(nuage(N.map((n,i)=>({v:P[i],c:COUL[n.p],t:sortes(n)}))));g.add(nuage([{v:new THREE.Vector3(),c:"#FFF6E4",t:110,ph:0}]))}
   return{g,P,fond:0x05040A,cibles:POLES.map((_,k)=>k===0?new THREE.Vector3():DIR[k].clone().multiplyScalar(Rr))}}
 
+function ciel(){const rnd=alea(23);const centres=POLES.map((_,k)=>k===0?new THREE.Vector3():DIR[k].clone().multiplyScalar(330));
+  const gauss=()=>{let s=0;for(let k=0;k<4;k++)s+=rnd();return s-2};
+  const P=N.map(n=>{const c=centres[n.p];if(n.k===0)return new THREE.Vector3();if(n.k===1)return c.clone();
+    const sp=n.k===2?62:95;return c.clone().add(new THREE.Vector3(gauss(),gauss(),gauss()).multiplyScalar(sp))});
+  const g=new THREE.Group();const segs=[];
+  POLES.forEach((_,k)=>{const ids=N.filter(n=>n.p===k&&n.k<3).map(n=>n.i);if(ids.length<2)return;const pris=[ids[0]],reste=new Set(ids.slice(1));
+    while(reste.size){let best,bd=1e12;pris.forEach(a=>reste.forEach(b=>{const d=P[a].distanceToSquared(P[b]);if(d<bd){bd=d;best=[a,b]}}));segs.push([P[best[0]],P[best[1]],COUL[k]]);pris.push(best[1]);reste.delete(best[1])}
+    if(k)segs.push([centres[k],new THREE.Vector3(),"#2A2440","#2A2440"])});
+  g.add(traits(segs,.55));
+  const pts=N.map((n,i)=>({v:P[i],c:n.k===3?COUL[n.p]:"#FFF6E4",t:n.k===3?3:sortes(n)*1.15,ph:i*1.7}));
+  // nébuleuses : poussière autour des notes auto
+  N.forEach((n,i)=>{if(n.k!==3)return;for(let k=0;k<9;k++)pts.push({v:P[i].clone().add(new THREE.Vector3(gauss(),gauss(),gauss()).multiplyScalar(18)),c:COUL[n.p],t:2.6,ph:rnd()*9})});
+  // étoiles de fond
+  for(let k=0;k<2600;k++){const v=fib(k,2600).multiplyScalar(1100+rnd()*900);pts.push({v,c:rnd()<.15?"#99F0FF":"#FFF6E4",t:2+rnd()*3,ph:rnd()*9})}
+  g.add(nuage(pts));g.add(nuage([{v:new THREE.Vector3(),c:"#FFF6E4",t:90,ph:0}]));
+  return{g,P,fond:0x000000,cibles:centres}}
+
 function moyenne(P,ids){const v=new THREE.Vector3();ids.forEach(i=>v.add(P[i]));return ids.length?v.divideScalar(ids.length):v}
 
 // vues + étiquettes de pôles
-const VUES={synapses:()=>{STYLE.reseau=2;return reseau()},verre:sphere,molecule:()=>{STYLE.reseau=1;return reseau()}};let cur=null,cibles=[],vueCour="synapses";const STYLE={reseau:2};
-function montre(nom,garder){vueCour=nom;if(cur)S.remove(cur);const r=VUES[nom]();cur=r.g;cibles=r.cibles;R.setClearColor(r.fond);S.fog.color.setHex(r.fond);
-  POLES.forEach((_,k)=>{const e=etiquette(NOMS[k],COUL[k],(k===0?16:13)*1);const p=cibles[k].clone();if(k===0)p.y+=28;else p.add(p.clone().normalize().multiplyScalar(40));e.position.copy(p);cur.add(e)});
-  S.add(cur);if(!garder)vole(new THREE.Vector3(),520);
+const VUES={synapses:reseau,verre:sphere,ciel};let cur=null,cibles=[],rayon=200,vueCour="synapses";const STYLE={reseau:2};
+function montre(nom,garder){vueCour=nom;if(cur)S.remove(cur);const r=VUES[nom]();cur=r.g;R.setClearColor(r.fond);S.fog.color.setHex(r.fond);const ciel=nom==="ciel";
+  POLES.forEach((_,k)=>{const e=etiquette(NOMS[k],COUL[k],(k===0?16:13)*(ciel?2:1));const p=r.cibles[k].clone();if(k===0)p.y+=28;else p.add(p.clone().normalize().multiplyScalar(ciel?70:40));e.position.copy(p);cur.add(e)});
+  // centrage : le milieu du dessin passe au centre de l'écran
+  const centre=new THREE.Box3().setFromPoints(r.P).getCenter(new THREE.Vector3());cur.position.copy(centre).negate();cibles=r.cibles.map(c=>c.clone().sub(centre));
+  const d=r.P.map(p=>p.distanceTo(centre)).sort((a,b)=>a-b);rayon=d[Math.floor(d.length*.95)]+(ciel?90:40);
+  S.fog.density=.47/ensemble();// même brume quelle que soit la taille du dessin
+  S.add(cur);if(!garder)vole(new THREE.Vector3(),ensemble());
   document.querySelectorAll("#vues button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.v===nom))}
+// distance qui fait tenir tout le dessin entre les deux barres de boutons
+function ensemble(){const H=cv.clientHeight,libre=Math.max(.4,(H-document.getElementById("vues").offsetHeight-document.getElementById("aller").offsetHeight)/H);
+  const v=Math.atan(Math.tan(cam.fov*Math.PI/360)*libre),h=Math.atan(Math.tan(cam.fov*Math.PI/360)*cam.aspect);return rayon/Math.sin(Math.min(v,h))}
 // déplacements doux
 let anim=null;
-function vole(cible,dist){if(cam.aspect<1)dist*=1+(1-cam.aspect)*1.3;const dir=cam.position.clone().sub(C.target).normalize();if(cible.lengthSq()>1)dir.copy(cible.clone().normalize().add(new THREE.Vector3(0,.25,0)).normalize());
+function vole(cible,dist){if(cam.aspect<1&&cible.lengthSq()>1)dist*=1+(1-cam.aspect)*1.3;const dir=cam.position.clone().sub(C.target).normalize();if(cible.lengthSq()>1)dir.copy(cible.clone().normalize().add(new THREE.Vector3(0,.25,0)).normalize());
   const p0=cam.position.clone(),t0=C.target.clone(),p1=cible.clone().add(dir.multiplyScalar(dist)),d=reduit?1:900,start=performance.now();
-  anim=now=>{let t=Math.min(1,(now-start)/d);t=t<.5?2*t*t:1-Math.pow(-2*t+2,2)/2;cam.position.lerpVectors(p0,p1,t);C.target.lerpVectors(t0,cible,t);if(t>=1)anim=null}}
+  anim=now=>{let t=Math.max(0,Math.min(1,(now-start)/d));t=t<.5?2*t*t:1-Math.pow(-2*t+2,2)/2;cam.position.lerpVectors(p0,p1,t);C.target.lerpVectors(t0,cible,t);if(t>=1)anim=null}}
 const aller=document.getElementById("aller");
 aller.innerHTML=POLES.map((_,k)=>`<button data-k="${k}" style="--c:${COUL[k]}">${k===0?"Centre":NOMS[k]}</button>`).join("");
-aller.onclick=e=>{const b=e.target.closest("button");if(!b)return;const k=+b.dataset.k;C.autoRotate=false;vole(cibles[k].clone(),k===0?520:180)};
+aller.onclick=e=>{const b=e.target.closest("button");if(!b)return;const k=+b.dataset.k;C.autoRotate=false;k===0?vole(new THREE.Vector3(),ensemble()):vole(cibles[k].clone(),180)};
 document.getElementById("vues").onclick=e=>{const b=e.target.closest("button");if(b)montre(b.dataset.v)};
 montre("synapses");
 function boucle(now){requestAnimationFrame(boucle);if(anim)anim(now);matPts.uniforms.uT.value=reduit?0:now/1000;matPts.uniforms.uS.value=R.getPixelRatio();if(cur){const t=reduit?0:now/1000;cur.traverse(o=>{if(o.userData.maj)o.userData.maj(t)});if(cur.userData.maj)cur.userData.maj(t)}C.update();R.render(S,cam)}
