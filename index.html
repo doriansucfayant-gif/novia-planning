@@ -4,170 +4,204 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>NovIA</title>
-<meta name="theme-color" content="#FFF6E4">
+<meta name="theme-color" content="#DCEFEA">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" href="favicon.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="NovIA">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@500;600;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet">
 <script src="https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.page.js" defer></script>
 <style>
+  /* Style « Lagon » : bulles de verre sur fond menthe, un seul bouton vert profond par écran */
+  :root {
+    --fond: #DCEFEA; --encre: #151821; --gris: #5C6273; --gris-fonce: #3A4050; --vert: #0A7069;
+    --verre: rgba(255,255,255,.42);
+    --relief: inset 0 1px 1px rgba(255,255,255,.95), inset 0 -1px 1px rgba(0,0,0,.05), inset 0 0 0 1px rgba(255,255,255,.5), 0 10px 28px rgba(40,50,80,.12);
+  }
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
   [hidden] { display: none !important; }
-  html, body { margin: 0; height: 100%; background: #FFF6E4; color: #000; font-family: 'Montserrat', Arial, sans-serif; }
-  body { height: 100dvh; padding-top: env(safe-area-inset-top); }
-  .view { height: 100%; display: flex; flex-direction: column; }
-
-  /* Bandeau d'installation */
-  #banner { display: flex; align-items: center; gap: 12px; padding: 10px 14px; background: #2E2545; color: #FFF6E4; }
-  #banner img { width: 40px; height: 40px; border-radius: 10px; }
-  #banner p { margin: 0; flex: 1; font-size: 14px; font-weight: 600; line-height: 1.3; }
-  #install { background: #C8F25A; color: #000; border: 0; border-radius: 999px; padding: 10px 16px; font: 800 14px 'Montserrat', sans-serif; cursor: pointer; }
-  #dismiss { background: none; border: 0; color: #FFF6E4; font-size: 24px; cursor: pointer; padding: 0 4px; }
+  html, body { margin: 0; height: 100%; background: var(--fond); color: var(--encre); font-family: 'Figtree', Arial, sans-serif; }
+  body { height: 100dvh; overflow: hidden; }
+  a { color: inherit; text-decoration: none; }
+  button { font-family: inherit; }
+  .taches { position: fixed; inset: -40px; filter: blur(30px); pointer-events: none;
+            background: radial-gradient(circle at 85% 8%, #FFE0A8 0 90px, transparent 200px),
+                        radial-gradient(circle at 5% 45%, #BEE3F5 0 110px, transparent 230px),
+                        radial-gradient(circle at 90% 85%, #B9EAD6 0 90px, transparent 210px); }
+  .verre { background: var(--verre); -webkit-backdrop-filter: blur(18px) saturate(180%); backdrop-filter: blur(18px) saturate(180%); box-shadow: var(--relief); }
+  .view { position: relative; height: 100%; }
 
   /* Accueil */
-  .home { flex: 1; overflow: auto; display: flex; flex-direction: column; align-items: center; padding: 48px 20px 32px; }
-  .home img.logo { width: 120px; height: 120px; }
-  .home h1 { margin: 18px 0 4px; font-size: 34px; font-weight: 800; }
-  .home h1 span { color: #6A4BFF; }
-  .home .tagline { margin: 0 0 36px; color: #6B6757; font-size: 17px; font-weight: 500; text-align: center; }
-  .menu { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 18px; width: 100%; max-width: 720px; }
-  .tile { display: flex; align-items: center; gap: 18px; padding: 24px; border-radius: 20px; background: #FFFFFF;
-          border: 2px solid #EADFC8; border-left: 10px solid var(--c); text-decoration: none; color: #000;
-          transition: transform .12s, box-shadow .12s; }
-  .tile:hover { transform: translateY(-2px); box-shadow: 0 8px 24px rgba(46, 37, 69, .12); }
-  .tile .icon { width: 64px; height: 64px; border-radius: 16px; background: var(--c); display: grid; place-items: center; flex: none; }
-  .tile b { display: block; font-size: 22px; font-weight: 800; margin-bottom: 4px; }
-  .tile .desc { display: block; font-size: 15px; color: #6B6757; font-weight: 500; }
+  .home { height: 100%; overflow: auto; padding: calc(env(safe-area-inset-top) + 40px) 14px 120px; }
+  .colonne { max-width: 560px; margin: 0 auto; }
+  .entete { display: flex; justify-content: space-between; align-items: center; padding: 0 0 0 6px; }
+  .entete h1 { margin: 0; font-size: 34px; font-weight: 700; letter-spacing: -.02em; }
+  .rond { width: 44px; height: 44px; display: grid; place-items: center; border-radius: 50%; border: 0; cursor: pointer; padding: 0; }
+  .date { margin: 6px 0 20px 6px; font-size: 14px; color: var(--gris); }
+  .carte { display: block; padding: 20px; border-radius: 30px; margin-bottom: 14px; }
+  .ligne-haut { display: flex; justify-content: space-between; gap: 12px; font-size: 13px; color: var(--gris); }
+  .ligne-haut b { font-weight: 600; color: var(--gris-fonce); }
+  .chargement { margin: 14px 0 4px; color: var(--gris); font-size: 15px; }
+  .erreur { margin: 14px 0 4px; color: #9A2B2B; font-size: 14px; line-height: 1.4; }
 
-  /* Interface d'une appli */
-  .topbar { display: flex; align-items: center; gap: 12px; padding: 8px 14px; background: #FFF6E4; border-bottom: 2px solid #EADFC8; }
-  .back { display: inline-flex; align-items: center; gap: 6px; background: #2E2545; color: #FFF6E4; text-decoration: none;
-          border-radius: 999px; padding: 8px 16px; font-weight: 800; font-size: 14px; }
-  .topbar strong { font-size: 16px; font-weight: 800; }
-  #frames { flex: 1; position: relative; }
-  #frames iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+  /* Dernier post */
+  .vues { display: flex; align-items: baseline; gap: 8px; margin-top: 8px; }
+  .vues strong { font-size: 44px; font-weight: 700; letter-spacing: -.03em; line-height: 1; }
+  .vues span { font-size: 16px; color: var(--gris-fonce); }
+  .comparaison { margin-top: 6px; font-size: 14px; color: var(--gris-fonce); }
+  .comparaison .haut { color: var(--vert); font-weight: 600; }
+  .compteurs { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-top: 16px; }
+  .compteur { padding: 10px 4px 9px; border-radius: 18px; background: rgba(255,255,255,.5); text-align: center; }
+  .compteur svg { display: block; margin: 0 auto 4px; }
+  .compteur b { display: block; font-size: 17px; font-weight: 700; }
+  .compteur small { display: block; font-size: 11px; color: var(--gris); }
+  .pied { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-top: 14px; font-size: 12px; color: var(--gris); }
+  .pied a { flex: none; font-size: 14px; font-weight: 600; color: var(--encre); padding: 8px 14px; border-radius: 18px; background: rgba(255,255,255,.55); }
 
-  /* Aide iPhone */
-  #ios { position: fixed; inset: 0; background: rgba(0,0,0,.55); display: flex; align-items: flex-end; z-index: 10; }
-  #ios .sheet { background: #FFF6E4; width: 100%; border-radius: 20px 20px 0 0; padding: 24px 22px calc(28px + env(safe-area-inset-bottom)); }
-  #ios h2 { margin: 0 0 16px; font-size: 22px; font-weight: 800; }
-  #ios ol { margin: 0 0 20px; padding-left: 22px; font-size: 17px; line-height: 1.9; font-weight: 600; }
+  /* Hot list */
+  .hot-titre { display: block; margin-top: 8px; font-size: 21px; font-weight: 700; letter-spacing: -.015em; line-height: 1.2; }
+  .hot-source { display: block; margin-top: 4px; font-size: 13px; color: var(--gris); }
+  .hot-resume { margin: 10px 0 0; font-size: 15px; line-height: 1.4; color: var(--gris-fonce);
+                display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+  .jauge { display: inline-flex; gap: 4px; vertical-align: middle; margin-right: 6px; }
+  .jauge i { width: 22px; height: 6px; border-radius: 3px; background: rgba(21,24,33,.12); }
+  .jauge i.plein { background: #E8A33A; }
+  .vote { margin-top: 16px; padding: 14px 14px 14px 16px; border-radius: 22px; background: rgba(255,255,255,.55); display: flex; align-items: center; gap: 12px; }
+  .vote .textes { flex: 1; min-width: 0; }
+  .vote b { display: block; font-size: 15px; font-weight: 650; }
+  .vote small { display: block; margin-top: 4px; font-size: 13px; color: var(--gris); }
+  .vote .jauge { display: flex; margin: 8px 0 0; }
+  .bouton { flex: none; min-height: 46px; padding: 0 22px; border-radius: 23px; background: var(--vert); color: #fff; display: grid; place-items: center;
+            font-weight: 650; font-size: 15px; border: 0; cursor: pointer; box-shadow: inset 0 1px 1px rgba(255,255,255,.5), 0 8px 18px rgba(10,112,105,.3); }
+  .sans-vote { margin-top: 14px; font-size: 13px; color: var(--gris); }
+
+  /* Raccourci Carte du Cerveau */
+  .raccourci { display: flex; gap: 14px; align-items: center; padding: 13px 16px; border-radius: 24px; }
+  .raccourci .pastille { width: 40px; height: 40px; border-radius: 50%; background: rgba(255,255,255,.6); display: grid; place-items: center; flex: none; }
+  .raccourci b { display: block; font-size: 16px; font-weight: 600; }
+  .raccourci small { display: block; font-size: 13px; color: var(--gris); }
+  .raccourci .fleche { margin-left: auto; color: var(--gris); font-size: 20px; }
+
+  /* Barre des parties (toujours visible) */
+  .barre { position: fixed; left: 12px; right: 82px; bottom: calc(env(safe-area-inset-bottom) + 18px); z-index: 5; display: flex; padding: 4px; border-radius: 31px; max-width: 520px; }
+  .barre a { flex: 1; min-width: 0; min-height: 54px; border-radius: 27px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
+             font-size: 10px; color: #2A2F3A; font-weight: 500; transition: transform .2s cubic-bezier(.3,1.6,.5,1), background .2s; }
+  .barre a svg { stroke: currentColor; }
+  .barre a.actif { color: var(--vert); font-weight: 650; background: rgba(255,255,255,.6); box-shadow: inset 0 1px 1px #fff, 0 6px 16px rgba(10,112,105,.18); transform: scale(1.06); }
+  .maison { position: fixed; right: 12px; bottom: calc(env(safe-area-inset-bottom) + 18px); z-index: 5; width: 62px; height: 62px; border-radius: 50%; display: grid; place-items: center; }
+  .maison img { width: 46px; height: 46px; border-radius: 50%; }
+  .maison.actif { box-shadow: var(--relief), 0 0 0 3px rgba(10,112,105,.35); }
+
+  /* Interface d'une partie */
+  #frames { position: absolute; inset: 0; bottom: calc(env(safe-area-inset-bottom) + 96px); }
+  #frames iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; background: #fff; border-radius: 0 0 28px 28px; }
+
+  /* Bandeau d'installation */
+  #banner { display: flex; align-items: center; gap: 12px; padding: 10px 10px 10px 12px; border-radius: 26px; margin-bottom: 16px; }
+  #banner img { width: 38px; height: 38px; border-radius: 10px; }
+  #banner p { margin: 0; flex: 1; font-size: 14px; font-weight: 600; line-height: 1.3; }
+  #install { min-height: 40px; padding: 0 16px; font-size: 14px; }
+  #dismiss { background: none; border: 0; color: var(--gris); font-size: 24px; cursor: pointer; padding: 0 4px; }
+
+  /* Feuilles (aide iPhone, notifications) */
+  .voile { position: fixed; inset: 0; z-index: 10; background: rgba(21,24,33,.35); display: flex; align-items: flex-end; justify-content: center; }
+  .feuille { width: 100%; max-width: 560px; border-radius: 30px 30px 0 0; padding: 24px 20px calc(24px + env(safe-area-inset-bottom));
+             background: rgba(240,249,246,.86); -webkit-backdrop-filter: blur(24px) saturate(180%); backdrop-filter: blur(24px) saturate(180%); box-shadow: var(--relief); }
+  .feuille h2 { margin: 0 0 6px; font-size: 24px; font-weight: 700; letter-spacing: -.02em; }
+  .feuille .intro { margin: 0 0 18px; color: var(--gris); font-size: 15px; line-height: 1.4; }
+  .feuille .bouton { width: 100%; margin-bottom: 10px; }
+  .feuille .secondaire { width: 100%; min-height: 46px; border-radius: 23px; border: 0; background: rgba(255,255,255,.7); font-size: 15px; font-weight: 600; color: var(--encre); cursor: pointer; }
+  #ios ol { margin: 0 0 20px; padding-left: 22px; font-size: 17px; line-height: 1.9; }
   #ios svg { vertical-align: -4px; }
-  #ios button { width: 100%; background: #2E2545; color: #FFF6E4; border: 0; border-radius: 12px; padding: 14px; font: 800 16px 'Montserrat', sans-serif; }
-
-  /* Mes notifications */
-  .notif-btn { margin: -18px 0 30px; background: #fff; color: #2E2545; border: 2px solid #EADFC8; border-radius: 999px; padding: 10px 18px; font: 800 15px 'Montserrat', sans-serif; cursor: pointer; }
-  #notifs { position: fixed; inset: 0; background: rgba(0,0,0,.55); display: flex; align-items: flex-end; justify-content: center; z-index: 10; }
-  #notifs .sheet { background: #FFF6E4; width: 100%; max-width: 560px; border-radius: 20px 20px 0 0; padding: 24px 22px calc(28px + env(safe-area-inset-bottom)); }
-  #notifs h2 { margin: 0 0 6px; font-size: 22px; font-weight: 800; }
-  #notifs .intro { margin: 0 0 18px; color: #6B6757; font-size: 15px; font-weight: 500; line-height: 1.4; }
-  .choix { display: flex; align-items: center; gap: 14px; padding: 14px 16px; margin-bottom: 10px; background: #fff; border: 2px solid #EADFC8; border-radius: 16px; cursor: pointer; }
-  .choix b { display: block; font-size: 16px; font-weight: 800; }
-  .choix small { display: block; color: #6B6757; font-size: 13px; font-weight: 500; }
+  .choix { display: flex; align-items: center; gap: 14px; padding: 13px 16px; margin-bottom: 8px; background: rgba(255,255,255,.6); border-radius: 22px; cursor: pointer; }
+  .choix b { display: block; font-size: 16px; font-weight: 600; }
+  .choix small { display: block; color: var(--gris); font-size: 13px; }
   .choix .textes { flex: 1; }
-  .choix input { appearance: none; -webkit-appearance: none; flex: none; position: relative; width: 46px; height: 28px; margin: 0; border-radius: 99px; background: #EADFC8; cursor: pointer; transition: background .15s; }
-  .choix input::after { content: ''; position: absolute; top: 4px; left: 4px; width: 20px; height: 20px; border-radius: 50%; background: #fff; box-shadow: 0 1px 3px rgba(0,0,0,.25); transition: left .15s; }
-  .choix input:checked { background: #FF2E93; }
-  .choix input:checked::after { left: 22px; }
-  #notifs .principal { width: 100%; background: #C8F25A; color: #000; border: 0; border-radius: 12px; padding: 14px; font: 800 16px 'Montserrat', sans-serif; cursor: pointer; margin-bottom: 10px; }
-  #notifs .secondaire { width: 100%; background: #2E2545; color: #FFF6E4; border: 0; border-radius: 12px; padding: 14px; font: 800 16px 'Montserrat', sans-serif; cursor: pointer; }
-  #notifs .lien { display: block; margin: 4px auto 12px; background: none; border: 0; color: #6B6757; font: 600 13px 'Montserrat', sans-serif; text-decoration: underline; cursor: pointer; }
+  .choix input { appearance: none; -webkit-appearance: none; flex: none; position: relative; width: 50px; height: 30px; margin: 0; border-radius: 99px; background: rgba(21,24,33,.15); cursor: pointer; transition: background .2s; }
+  .choix input::after { content: ''; position: absolute; top: 3px; left: 3px; width: 24px; height: 24px; border-radius: 50%; background: #fff; box-shadow: 0 2px 4px rgba(0,0,0,.2); transition: left .25s cubic-bezier(.3,1.6,.5,1); }
+  .choix input:checked { background: var(--vert); }
+  .choix input:checked::after { left: 23px; }
+  .lien { display: block; margin: 6px auto 12px; background: none; border: 0; color: var(--gris); font-size: 13px; text-decoration: underline; cursor: pointer; }
 
-  @media (max-width: 600px) {
-    .home { padding-top: 32px; }
-    .home img.logo { width: 96px; height: 96px; }
-    .home h1 { font-size: 28px; }
-    .tile { padding: 20px; }
-  }
+  @media (prefers-reduced-motion: reduce) { .barre a, .choix input::after { transition: none; } }
 </style>
 </head>
 <body>
+  <div class="taches" aria-hidden="true"></div>
 
   <!-- ACCUEIL -->
   <div id="home" class="view">
-    <div id="banner" hidden>
-      <img src="icon-192.png" alt="">
-      <p>Installe l'application NovIA sur ton appareil</p>
-      <button id="install">Installer</button>
-      <button id="dismiss" aria-label="Fermer">×</button>
-    </div>
-    <div class="home">
-      <img class="logo" src="logo.png" alt="Logo NovIA">
-      <h1>Nov<span>IA</span></h1>
-      <p class="tagline">L'espace des pôles de l'association</p>
-      <button class="notif-btn" id="notif-ouvrir" type="button">🔔 Mes notifications</button>
-      <nav class="menu">
-        <a class="tile" href="#planning" style="--c:#FF6A3D">
-          <span class="icon">
-            <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#000" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="3"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>
-          </span>
-          <span><b>Planning</b><span class="desc">Les événements de tous les pôles</span></span>
-        </a>
-        <a class="tile" href="#reunions" style="--c:#99F0FF">
-          <span class="icon">
-            <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#000" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.6-3.5 3.3-5.5 6.5-5.5s5.9 2 6.5 5.5"/><circle cx="17" cy="9" r="2.5"/><path d="M17 14.5c2.4 0 4 1.6 4.5 4.5"/></svg>
-          </span>
-          <span><b>Réunions</b><span class="desc">Trouver un créneau commun</span></span>
-        </a>
-        <a class="tile" href="#prospection" style="--c:#C8F25A">
-          <span class="icon">
-            <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#000" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="M7 15l4-4 3 3 6-6"/><path d="M15 8h5v5"/></svg>
-          </span>
-          <span><b>Prospection</b><span class="desc">Le suivi des partenariats du pôle finance</span></span>
-        </a>
-        <a class="tile" href="#veille" style="--c:#6A4BFF">
-          <span class="icon">
-            <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#FFF6E4" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><path d="M12 12l6.4-6.4"/><circle cx="12" cy="12" r="1" fill="#FFF6E4"/></svg>
-          </span>
-          <span><b>Radar IA</b><span class="desc">L'actu IA &amp; tech, résumée chaque jour</span></span>
-        </a>
-        <a class="tile" href="#statscom" style="--c:#FF2E93">
-          <span class="icon">
-            <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#000" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>
-          </span>
-          <span><b>Statistiques</b><span class="desc">Les stats Instagram et TikTok du pôle Com</span></span>
-        </a>
-        <a class="tile" href="#cerveau" style="--c:#B89FD4">
-          <span class="icon">
-            <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#000" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="2.5"/><circle cx="4.5" cy="6" r="1.8"/><circle cx="19.5" cy="6" r="1.8"/><circle cx="5" cy="18.5" r="1.8"/><circle cx="19" cy="18.5" r="1.8"/><path d="M6 7l4.2 3.6M18 7l-4.2 3.6M6.4 17.3l3.8-3.6M17.6 17.3l-3.8-3.6"/></svg>
-          </span>
-          <span><b>Carte du Cerveau</b><span class="desc">Les pôles et leurs liens, en 3D</span></span>
-        </a>
-      </nav>
-    </div>
+    <div class="home"><div class="colonne">
+      <div id="banner" class="verre" hidden>
+        <img src="icon-192.png" alt="">
+        <p>Installe l'appli NovIA sur ton téléphone</p>
+        <button id="install" class="bouton">Installer</button>
+        <button id="dismiss" aria-label="Fermer">×</button>
+      </div>
+      <div class="entete">
+        <h1>Aujourd'hui</h1>
+        <button class="rond verre" id="notif-ouvrir" type="button" aria-label="Mes notifications">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#151821" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8a6 6 0 1 1 12 0c0 7 3 8 3 8H3s3-1 3-8"/><path d="M10 21h4"/></svg>
+        </button>
+      </div>
+      <div class="date" id="date-du-jour"></div>
+
+      <!-- Dernier post Instagram (Sheet « Stats pôle Com », rempli par Muse) -->
+      <section class="carte verre" id="post" aria-label="Dernier post Instagram">
+        <div class="ligne-haut"><b>Dernier post Instagram</b><span id="post-quand"></span></div>
+        <div id="post-corps"><p class="chargement">Chargement des stats…</p></div>
+      </section>
+
+      <!-- Dernière actu de la Hot list du Radar IA + vote en cours -->
+      <section class="carte verre" id="hot" aria-label="Hot list du Radar IA">
+        <div class="ligne-haut"><b>Hot list</b><span id="hot-quand"></span></div>
+        <div id="hot-corps"><p class="chargement">Chargement du Radar IA…</p></div>
+      </section>
+
+      <a class="raccourci verre" href="#cerveau">
+        <span class="pastille"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#0A7069" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="2.5"/><circle cx="4.5" cy="6" r="1.8"/><circle cx="19.5" cy="6" r="1.8"/><circle cx="5" cy="18.5" r="1.8"/><circle cx="19" cy="18.5" r="1.8"/><path d="M6 7l4.2 3.6M18 7l-4.2 3.6M6.4 17.3l3.8-3.6M17.6 17.3l-3.8-3.6"/></svg></span>
+        <span><b>Carte du Cerveau</b><small>Les pôles et leurs liens, en 3D</small></span>
+        <span class="fleche" aria-hidden="true">›</span>
+      </a>
+    </div></div>
   </div>
 
-  <!-- INTERFACE D'UNE APPLI (Planning, Réunions, Prospection, Statistiques, Radar IA ou Carte du Cerveau) -->
+  <!-- INTERFACE D'UNE PARTIE (Planning, Réunions, Prospection, Radar IA, Statistiques ou Carte du Cerveau) -->
   <div id="app" class="view" hidden>
-    <div class="topbar">
-      <a class="back" href="#">← Accueil</a>
-      <strong id="app-title"></strong>
-    </div>
     <div id="frames"></div>
   </div>
 
+  <!-- BARRE DES PARTIES + bulle NovIA = retour à l'accueil -->
+  <nav class="barre verre" aria-label="Parties de l'appli">
+    <a href="#planning" data-cle="planning"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/></svg><span>Planning</span></a>
+    <a href="#reunions" data-cle="reunions"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="9" r="3"/><circle cx="16.5" cy="10" r="2.3"/><path d="M3.5 19c.8-3 3-4.5 5.5-4.5s4.7 1.5 5.5 4.5M15 14.6c2.3.2 4 1.6 4.6 4.4"/></svg><span>Réunions</span></a>
+    <a href="#prospection" data-cle="prospection"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19h16M6 15l4-4 3 3 6-7"/><path d="M15 7h4v4"/></svg><span>Prospection</span></a>
+    <a href="#veille" data-cle="veille"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3.5"/><path d="M12 12l5.5-5.5"/></svg><span>Radar</span></a>
+    <a href="#statscom" data-cle="statscom"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 19v-7M10 19V6M15 19v-4M20 19V9"/></svg><span>Stats</span></a>
+  </nav>
+  <a class="maison verre" href="#" id="maison" aria-label="Accueil"><img src="logo.png" alt=""></a>
+
   <!-- AIDE INSTALLATION IPHONE -->
-  <div id="ios" hidden>
-    <div class="sheet">
+  <div id="ios" class="voile" hidden>
+    <div class="feuille">
       <h2>Installer sur iPhone</h2>
       <ol>
         <li>Dans Safari, touche
           <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#007AFF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="M8 7l4-4 4 4"/><path d="M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7"/></svg>
           <b>Partager</b></li>
         <li>Choisis <b>« Sur l'écran d'accueil »</b>
-          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#000" stroke-width="2" stroke-linecap="round"><rect x="3" y="3" width="18" height="18" rx="4"/><path d="M12 8v8M8 12h8"/></svg></li>
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#151821" stroke-width="2" stroke-linecap="round"><rect x="3" y="3" width="18" height="18" rx="4"/><path d="M12 8v8M8 12h8"/></svg></li>
         <li>Touche <b>Ajouter</b></li>
       </ol>
-      <button id="ios-close">J'ai compris</button>
+      <button class="bouton" id="ios-close">J'ai compris</button>
     </div>
   </div>
 
   <!-- MES NOTIFICATIONS -->
-  <div id="notifs" hidden>
-    <div class="sheet">
+  <div id="notifs" class="voile" hidden>
+    <div class="feuille">
       <h2>Mes notifications</h2>
       <div id="notifs-contenu"></div>
       <button class="secondaire" id="notifs-fermer" type="button">Fermer</button>
@@ -228,8 +262,9 @@ function route() {
   const app = APPS[key];
   document.getElementById('home').hidden = !!app;
   document.getElementById('app').hidden = !app;
+  document.querySelectorAll('.barre a').forEach(a => a.classList.toggle('actif', a.dataset.cle === key));
+  document.getElementById('maison').classList.toggle('actif', !app);
   if (!app) return;
-  document.getElementById('app-title').textContent = app.title;
   const vote = voteDemande(key, page, id);
   const requete = vote ? '?vote=' + encodeURIComponent(vote) : (startQuery[key] || '');
   if (!frames[key]) { // chargée une seule fois, puis gardée en mémoire
@@ -318,7 +353,7 @@ function rendreNotifs(OneSignal) {
     contenuNotifs.innerHTML = Notification.permission === 'denied'
       ? '<p class="intro">Les notifications sont bloquées pour NovIA. Autorise-les dans les réglages de ton navigateur, puis reviens ici.</p>'
       : '<p class="intro">Reçois les synthèses du Radar IA, les grosses actus et les rappels des événements NovIA. Tu choisis ensuite ce que tu veux recevoir.</p>'
-        + '<button class="principal" id="notifs-activer" type="button">🔔 Activer les notifications</button>';
+        + '<button class="bouton" id="notifs-activer" type="button">Activer les notifications</button>';
     const activer = document.getElementById('notifs-activer');
     if (activer) activer.onclick = async () => {
       await OneSignal.User.PushSubscription.optIn();
@@ -348,6 +383,136 @@ document.getElementById('notif-ouvrir').onclick = () => {
   OneSignalDeferred.push(rendreNotifs);
 };
 document.getElementById('notifs-fermer').onclick = () => document.getElementById('notifs').hidden = true;
+/* ---------- Accueil : dernier post Instagram et Hot list ---------- */
+// Les deux Apps Script sont lents au démarrage : on affiche d'abord la dernière version gardée, puis la nouvelle.
+const URL_STATS = 'https://script.google.com/macros/s/AKfycbzl-TbGEO8e4L8liWsb3sv4P2UqAZQ9y8pUmt2WcrDgTW9taHRzWXQtKngywE0nAR33/exec';
+const URL_RADAR_ACCUEIL = APPS.veille.url + '?format=accueil';
+
+document.getElementById('date-du-jour').textContent =
+  new Date().toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' }).replace(/^./, c => c.toUpperCase());
+
+function echapper(texte) {
+  return String(texte ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+}
+// « 1 840 » (texte du Sheet) → 1840 ; vide ou « ND » → null
+function nb(texte) {
+  const n = Number(String(texte ?? '').replace(/[\s  ]/g, '').replace(',', '.'));
+  return (texte === '' || texte === undefined || Number.isNaN(n)) ? null : n;
+}
+const nombre = n => n === null ? 'ND' : n.toLocaleString('fr-FR');
+// « JJ/MM/AAAA » ou « JJ/MM/AAAA HH:MM » → Date ; null si illisible
+function dateFr(texte) {
+  const m = String(texte ?? '').match(/(\d{2})\/(\d{2})\/(\d{4})(?:\s+(\d{2}):(\d{2}))?/);
+  return m ? new Date(+m[3], m[2] - 1, +m[1], +(m[4] || 0), +(m[5] || 0)) : null;
+}
+function ilYa(date) {
+  const minutes = Math.round((Date.now() - date) / 60000);
+  if (minutes < 60) return 'il y a ' + Math.max(minutes, 1) + ' min';
+  if (minutes < 24 * 60) return 'il y a ' + Math.round(minutes / 60) + ' h';
+  const jours = Math.round(minutes / 1440);
+  return jours === 1 ? 'hier' : 'il y a ' + jours + ' j';
+}
+function dans(date) {
+  const minutes = Math.round((date - Date.now()) / 60000);
+  return minutes < 60 ? 'dans\u00a0' + Math.max(minutes, 1) + '\u00a0min' : 'dans\u00a0' + Math.round(minutes / 60) + '\u00a0h';
+}
+
+async function chargerAccueil(cle, url, afficher, idCorps) {
+  try {
+    const garde = localStorage.getItem(cle);
+    if (garde) afficher(JSON.parse(garde));
+  } catch (e) { /* stockage indisponible : on attend le réseau */ }
+  try {
+    const reponse = await fetch(url, { cache: 'no-store' });
+    if (!reponse.ok) throw new Error('HTTP ' + reponse.status);
+    const d = await reponse.json();
+    if (d.erreur) throw new Error(d.erreur);
+    afficher(d);
+    try { localStorage.setItem(cle, JSON.stringify(d)); } catch (e) {}
+  } catch (erreur) {
+    console.error(cle, erreur);
+    const corps = document.getElementById(idCorps);
+    if (corps.querySelector('.chargement')) corps.innerHTML = '<p class="erreur">Impossible de charger : ' + echapper(erreur.message) + '</p>';
+  }
+}
+
+const COMPTEURS = {
+  Likes: { court: 'Likes', icone: '<path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/>' },
+  Commentaires: { court: 'Comm.', icone: '<path d="M20 12a8 8 0 0 1-11.6 7.1L4 20l1-4A8 8 0 1 1 20 12z"/>' },
+  Partages: { court: 'Partages', icone: '<path d="M21 4L10 14M21 4l-6.5 16-3.5-6-6-3.5z"/>' },
+  Enregistrements: { court: 'Enreg.', icone: '<path d="M6 4h12v16l-6-4-6 4z"/>' },
+};
+
+function afficherPost(d) {
+  // Muse ajoute une ligne figée à chaque relevé : on garde le relevé le plus récent de chaque publication
+  const parLien = {};
+  d.publications.forEach(p => {
+    const actuel = parLien[p['Lien']];
+    if (!actuel || dateFr(p['Récupéré le']) >= dateFr(actuel['Récupéré le'])) parLien[p['Lien']] = p;
+  });
+  const releves = Object.values(parLien).filter(p => dateFr(p['Date'])).sort((a, b) => dateFr(b['Date']) - dateFr(a['Date']));
+  if (!releves.length) {
+    document.getElementById('post-corps').innerHTML = '<p class="chargement">Aucune publication relevée pour l\'instant.</p>';
+    return;
+  }
+  const post = releves[0];
+  const vues = nb(post['Vues']);
+  const type = String(post['Type'] || 'post');
+  // Comparaison avec la moyenne des autres posts du même type (réel, carrousel…)
+  const autres = releves.slice(1).filter(p => p['Type'] === post['Type'] && nb(p['Vues']) !== null).map(p => nb(p['Vues']));
+  let comparaison = '';
+  if (vues !== null && autres.length >= 2) {
+    const moyenne = autres.reduce((a, b) => a + b, 0) / autres.length;
+    const ratio = vues / moyenne;
+    const pluriel = echapper(type.toLowerCase().replace(/s$/, '')) + 's';
+    comparaison = ratio >= 1.1
+      ? '<span class="haut">' + ratio.toLocaleString('fr-FR', { maximumFractionDigits: 1 }) + ' fois</span> la moyenne de nos ' + pluriel
+      : ratio <= 0.9
+        ? 'En dessous de la moyenne de nos ' + pluriel + ' (' + nombre(Math.round(moyenne)) + ' vues)'
+        : 'Dans la moyenne de nos ' + pluriel;
+  }
+  document.getElementById('post-quand').textContent = type + ' · ' +
+    dateFr(post['Date']).toLocaleDateString('fr-FR', { weekday: 'short', day: 'numeric', month: 'short' });
+  document.getElementById('post-corps').innerHTML = `
+    <a href="#statscom" class="vues"><strong>${nombre(vues)}</strong><span>vues</span></a>
+    ${comparaison ? `<div class="comparaison">${comparaison}</div>` : ''}
+    <div class="compteurs">${Object.entries(COMPTEURS).map(([k, c]) => `<div class="compteur">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#0A7069" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${c.icone}</svg>
+      <b>${nombre(nb(post[k]))}</b><small>${c.court}</small></div>`).join('')}</div>
+    <div class="pied"><span>Relevé par Muse le ${echapper(post['Récupéré le'])}</span>
+      ${/^https:\/\/(www\.)?instagram\.com\//.test(post['Lien']) ? `<a href="${echapper(post['Lien'])}" target="_blank" rel="noopener">Voir le post ↗</a>` : ''}</div>`;
+}
+
+function afficherHot(d) {
+  const corps = document.getElementById('hot-corps');
+  if (!d.hot) {
+    document.getElementById('hot-quand').textContent = '';
+    corps.innerHTML = '<p class="chargement">Rien dans la Hot list pour l\'instant.</p>';
+    return;
+  }
+  const h = d.hot;
+  const barres = Math.max(1, Math.round(h.importance / 20)); // importance 1-100 → 1 à 5 barres
+  const autres = h.nbSources - 1;
+  document.getElementById('hot-quand').textContent = ilYa(new Date(h.ajoute));
+  let vote = '<p class="sans-vote">Aucun vote en cours.</p>';
+  if (d.vote) {
+    const v = d.vote;
+    vote = `<div class="vote">
+      <span class="textes"><b>${v.sujet === h.sujet ? 'Vote en cours sur cette actu' : 'Vote en cours : ' + echapper(v.titre)}</b>
+        <span class="jauge" aria-hidden="true">${Array.from({ length: v.requis }, (_, i) => `<i class="${i < v.pour ? 'plein' : ''}"></i>`).join('')}</span>
+        <small>${v.pour} « pour » sur ${v.requis} · se ferme ${dans(new Date(v.fermeLe))}</small></span>
+      <a class="bouton" href="#veille/vote/${encodeURIComponent(v.id)}">Voter</a></div>`;
+  }
+  corps.innerHTML = `
+    <a href="#veille">
+      <span class="hot-titre">${echapper(h.titre)}</span>
+      <span class="hot-source"><span class="jauge" role="img" aria-label="Importance ${h.importance} sur 100">${[1, 2, 3, 4, 5].map(i => `<i class="${i <= barres ? 'plein' : ''}"></i>`).join('')}</span>${echapper(h.source)}${autres > 0 ? ' et ' + autres + (autres > 1 ? ' autres médias' : ' autre média') : ''}</span>
+      <p class="hot-resume">${echapper(h.resume)}</p>
+    </a>${vote}`;
+}
+
+chargerAccueil('accueilStats', URL_STATS, afficherPost, 'post-corps');
+chargerAccueil('accueilRadar', URL_RADAR_ACCUEIL, afficherHot, 'hot-corps');
 </script>
 </body>
 </html>
