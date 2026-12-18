@@ -77,7 +77,7 @@
   .compteur b { display: block; font-size: 17px; font-weight: 700; }
   .compteur small { display: block; font-size: 11px; color: var(--gris); }
   .reseaux { display: inline-flex; padding: 3px; border-radius: 16px; background: rgba(21,24,33,.07); }
-  .reseaux button { border: 0; background: none; font: inherit; font-size: 13px; font-weight: 600; color: var(--gris); padding: 5px 12px; border-radius: 13px; cursor: pointer; transition: background .2s, color .2s; }
+  .reseaux button { border: 0; background: none; font: inherit; font-size: 13px; font-weight: 600; color: var(--gris); min-height: 36px; padding: 0 14px; border-radius: 15px; cursor: pointer; transition: background .2s, color .2s; }
   .reseaux button[aria-pressed="true"] { background: #fff; color: var(--encre); box-shadow: 0 2px 6px rgba(21,24,33,.1); }
   .ligne-haut.avec-onglets { align-items: center; }
   .sous-titre { margin-top: 6px; font-size: 13px; color: var(--gris); }
@@ -179,7 +179,31 @@
     .maison { left: calc(50% - 295px); }
   }
 
-  @media (prefers-reduced-motion: reduce) { .barre a, .choix input::after { transition: none; } .lion, #ouverture .lion { animation: none; } }
+  /* Mouvements (conseils UX) */
+  /* Effet élastique : on enfonce au toucher, ça rebondit au relâchement */
+  .carte a, .raccourci, .bouton, .maison, .rond, .reseaux button { transition: transform .45s cubic-bezier(.3,1.7,.5,1), background .2s, color .2s; }
+  .carte a:active, .raccourci:active, .bouton:active, .maison:active, .rond:active, .reseaux button:active { transform: scale(.96); transition-duration: .08s; }
+  .jour li a:active, .vues:active { transform: none; opacity: .7; }
+  /* Pulsation pour confirmer un choix */
+  .pulse { animation: pulse .5s ease-out; }
+  @keyframes pulse { from { box-shadow: 0 0 0 0 rgba(10,112,105,.45); } to { box-shadow: 0 0 0 12px rgba(10,112,105,0); } }
+  /* Changement de contenu avec un flou, sans remplacement sec */
+  .flou { animation: flou .32s ease-out; }
+  @keyframes flou { from { opacity: 0; filter: blur(8px); } }
+  /* À l'ouverture, les cartes se révèlent l'une après l'autre derrière un masque */
+  .revele > * { animation: revele .6s cubic-bezier(.2,.8,.2,1) backwards; }
+  .revele > :nth-child(2) { animation-delay: .05s; } .revele > :nth-child(3) { animation-delay: .1s; }
+  .revele > :nth-child(4) { animation-delay: .15s; } .revele > :nth-child(5) { animation-delay: .2s; }
+  .revele > :nth-child(6) { animation-delay: .25s; } .revele > :nth-child(7) { animation-delay: .3s; }
+  @keyframes revele { from { clip-path: inset(0 0 100% 0 round 30px); transform: translateY(14px); } to { clip-path: inset(0 0 0 0 round 30px); } }
+  /* Une partie ouverte depuis l'accueil grandit au lieu d'apparaître d'un coup (pas depuis la barre : trop fréquent) */
+  .grandit { animation: grandit .34s cubic-bezier(.2,.8,.2,1); }
+  @keyframes grandit { from { opacity: 0; transform: scale(.94); border-radius: 30px; } }
+
+  @media (prefers-reduced-motion: reduce) {
+    .barre a, .choix input::after { transition: none; } .lion, #ouverture .lion { animation: none; }
+    .pulse, .flou, .revele > *, .grandit { animation: none; }
+  }
 </style>
 </head>
 <body>
@@ -325,9 +349,12 @@ function voteDemande(key, page, id) {
   return id;
 }
 
+let depuisAccueil = false; // vrai si l'accueil est affiché (une partie ouverte depuis l'accueil grandit)
 function route() {
   const [key, page, id] = location.hash.slice(1).split('/');
   const app = APPS[key];
+  const grandir = app && depuisAccueil && document.readyState === 'complete';
+  depuisAccueil = !app;
   document.getElementById('home').hidden = !!app;
   document.getElementById('app').hidden = !app;
   document.querySelectorAll('.barre a').forEach(a => a.classList.toggle('actif', a.dataset.cle === key));
@@ -355,6 +382,7 @@ function route() {
     frames[k].hidden = k !== key;
     if (frames[k].nextElementSibling?.classList.contains('attente')) frames[k].nextElementSibling.hidden = k !== key;
   });
+  if (grandir) rejouer(document.getElementById('frames'), 'grandit');
 }
 window.addEventListener('hashchange', route);
 route();
@@ -446,7 +474,7 @@ function rendreNotifs(OneSignal) {
       + '<input type="checkbox" data-tag="' + c.tag + '"' + (tags[c.tag] === '1' ? ' checked' : '') + '></label>').join('')
     + '<button class="lien" id="notifs-couper" type="button">Désactiver toutes les notifications</button>';
   contenuNotifs.querySelectorAll('input[data-tag]').forEach(box => {
-    box.onchange = () => box.checked ? OneSignal.User.addTag(box.dataset.tag, '1') : OneSignal.User.removeTag(box.dataset.tag);
+    box.onchange = () => (rejouer(box, 'pulse'), box.checked) ? OneSignal.User.addTag(box.dataset.tag, '1') : OneSignal.User.removeTag(box.dataset.tag);
   });
   document.getElementById('notifs-couper').onclick = async () => {
     await OneSignal.User.PushSubscription.optOut();
@@ -534,11 +562,21 @@ let statsAccueil = null;
 let reseau = (() => { try { return localStorage.getItem('accueilReseau') === 'tiktok' ? 'tiktok' : 'instagram'; } catch (e) { return 'instagram'; } })();
 
 document.querySelectorAll('.reseaux button').forEach(b => b.onclick = () => {
+  if (b.dataset.reseau === reseau) return;
   reseau = b.dataset.reseau;
   try { localStorage.setItem('accueilReseau', reseau); } catch (e) {}
-  if (statsAccueil) afficherPost(statsAccueil);
+  rejouer(b, 'pulse');
+  if (statsAccueil) { afficherPost(statsAccueil); rejouer(document.getElementById('post-corps'), 'flou'); }
   else document.querySelectorAll('.reseaux button').forEach(x => x.setAttribute('aria-pressed', x === b));
 });
+
+// Relance une animation CSS sur un élément
+function rejouer(el, classe) {
+  el.classList.remove(classe);
+  void el.offsetWidth;
+  el.classList.add(classe);
+  el.addEventListener('animationend', () => el.classList.remove(classe), { once: true });
+}
 
 function afficherPost(d) {
   statsAccueil = d;
@@ -654,8 +692,10 @@ function afficherJour(d) {
 
 // Ouverture : le lion traverse l'écran puis s'efface
 const debutOuverture = Date.now();
-window.addEventListener('load', () => setTimeout(() => document.getElementById('ouverture').classList.add('fini'),
-  Math.max(0, 1600 - (Date.now() - debutOuverture))));
+window.addEventListener('load', () => setTimeout(() => {
+  document.getElementById('ouverture').classList.add('fini');
+  document.querySelector('.colonne').classList.add('revele'); // les cartes se révèlent quand le lion s'efface
+}, Math.max(0, 1600 - (Date.now() - debutOuverture))));
 
 chargerAccueil('accueilPlanning', URL_PLANNING_ACCUEIL, afficherJour, 'jour-corps');
 chargerAccueil('accueilStats', URL_STATS, afficherPost, 'post-corps');
