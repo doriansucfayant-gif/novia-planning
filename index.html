@@ -125,11 +125,25 @@
   .choix input:checked::after { left: 23px; }
   .lien { display: block; margin: 6px auto 12px; background: none; border: 0; color: var(--gris); font-size: 13px; text-decoration: underline; cursor: pointer; }
 
-  @media (prefers-reduced-motion: reduce) { .barre a, .choix input::after { transition: none; } }
+  /* Lion qui marche (6 poses) : ouverture de l'appli et chargements */
+  .lion { display: block; width: 72px; height: 53px; background: url(lion-marche.png) 0 0 / 432px 53px no-repeat; animation: marche-petit .75s steps(6) infinite; }
+  @keyframes marche-petit { to { background-position: -432px 0; } }
+  .lion.grand { width: 150px; height: 110px; background-size: 900px 110px; animation-name: marche-grand; }
+  @keyframes marche-grand { to { background-position: -900px 0; } }
+  .attente { display: flex; flex-direction: column; align-items: center; gap: 8px; margin: 18px 0 6px; color: var(--gris); font-size: 14px; }
+  #ouverture { position: fixed; inset: 0; z-index: 20; background: var(--fond); display: grid; place-items: center; transition: opacity .45s, visibility .45s; }
+  #ouverture .taches { position: absolute; }
+  #ouverture .lion { position: relative; animation: marche-grand .75s steps(6) infinite, avance 1.6s cubic-bezier(.2,.7,.3,1) both; }
+  @keyframes avance { from { transform: translateX(-40vw); } }
+  #ouverture.fini { opacity: 0; visibility: hidden; }
+  #frames .attente { position: absolute; inset: 0; margin: 0; justify-content: center; background: var(--fond); }
+
+  @media (prefers-reduced-motion: reduce) { .barre a, .choix input::after { transition: none; } .lion, #ouverture .lion { animation: none; } }
 </style>
 </head>
 <body>
   <div class="taches" aria-hidden="true"></div>
+  <div id="ouverture" aria-hidden="true"><div class="taches"></div><span class="lion grand"></span></div>
 
   <!-- ACCUEIL -->
   <div id="home" class="view">
@@ -151,13 +165,13 @@
       <!-- Dernier post Instagram (Sheet « Stats pôle Com », rempli par Muse) -->
       <section class="carte verre" id="post" aria-label="Dernier post Instagram">
         <div class="ligne-haut"><b>Dernier post Instagram</b><span id="post-quand"></span></div>
-        <div id="post-corps"><p class="chargement">Chargement des stats…</p></div>
+        <div id="post-corps"><div class="attente chargement"><span class="lion"></span>Chargement des stats…</div></div>
       </section>
 
       <!-- Dernière actu de la Hot list du Radar IA + vote en cours -->
       <section class="carte verre" id="hot" aria-label="Hot list du Radar IA">
         <div class="ligne-haut"><b>Hot list</b><span id="hot-quand"></span></div>
-        <div id="hot-corps"><p class="chargement">Chargement du Radar IA…</p></div>
+        <div id="hot-corps"><div class="attente chargement"><span class="lion"></span>Chargement du Radar IA…</div></div>
       </section>
 
       <a class="raccourci verre" href="#cerveau">
@@ -271,13 +285,20 @@ function route() {
     const frame = document.createElement('iframe');
     frame.title = 'NovIA ' + app.title;
     frame.src = app.url + requete;
-    document.getElementById('frames').append(frame);
+    const attente = document.createElement('div'); // le lion marche jusqu'à ce que la partie soit chargée
+    attente.className = 'attente';
+    attente.innerHTML = '<span class="lion grand"></span>Chargement…';
+    frame.addEventListener('load', () => attente.remove(), { once: true });
+    document.getElementById('frames').append(frame, attente);
     frames[key] = frame;
   } else if (vote) {
     frames[key].src = app.url + requete; // déjà ouverte : recharge sur le vote demandé
   }
   if (vote) history.replaceState(null, '', '#' + key); // le même lien pourra rouvrir le vote
-  Object.keys(frames).forEach(k => frames[k].hidden = k !== key);
+  Object.keys(frames).forEach(k => {
+    frames[k].hidden = k !== key;
+    if (frames[k].nextElementSibling?.classList.contains('attente')) frames[k].nextElementSibling.hidden = k !== key;
+  });
 }
 window.addEventListener('hashchange', route);
 route();
@@ -510,6 +531,11 @@ function afficherHot(d) {
       <p class="hot-resume">${echapper(h.resume)}</p>
     </a>${vote}`;
 }
+
+// Ouverture : le lion traverse l'écran puis s'efface
+const debutOuverture = Date.now();
+window.addEventListener('load', () => setTimeout(() => document.getElementById('ouverture').classList.add('fini'),
+  Math.max(0, 1600 - (Date.now() - debutOuverture))));
 
 chargerAccueil('accueilStats', URL_STATS, afficherPost, 'post-corps');
 chargerAccueil('accueilRadar', URL_RADAR_ACCUEIL, afficherHot, 'hot-corps');
