@@ -138,6 +138,12 @@
   #ouverture.fini { opacity: 0; visibility: hidden; }
   #frames .attente { position: absolute; inset: 0; margin: 0; justify-content: center; background: var(--fond); }
 
+  /* Grand écran : la barre et la bulle restent groupées au centre */
+  @media (min-width: 640px) {
+    .barre { left: calc(50% - 295px); right: auto; width: 520px; }
+    .maison { right: auto; left: calc(50% + 233px); }
+  }
+
   @media (prefers-reduced-motion: reduce) { .barre a, .choix input::after { transition: none; } .lion, #ouverture .lion { animation: none; } }
 </style>
 </head>
@@ -420,7 +426,7 @@ function nb(texte) {
   const n = Number(String(texte ?? '').replace(/[\s  ]/g, '').replace(',', '.'));
   return (texte === '' || texte === undefined || Number.isNaN(n)) ? null : n;
 }
-const nombre = n => n === null ? 'ND' : n.toLocaleString('fr-FR');
+const nombre = n => n === null ? 'ND' : n.toLocaleString('fr-FR').replace(/\u202f/g, '\u00a0'); // espace des milliers visible avec toutes les polices
 // « JJ/MM/AAAA » ou « JJ/MM/AAAA HH:MM » → Date ; null si illisible
 function dateFr(texte) {
   const m = String(texte ?? '').match(/(\d{2})\/(\d{2})\/(\d{4})(?:\s+(\d{2}):(\d{2}))?/);
@@ -528,7 +534,7 @@ function afficherHot(d) {
     <a href="#veille">
       <span class="hot-titre">${echapper(h.titre)}</span>
       <span class="hot-source"><span class="jauge" role="img" aria-label="Importance ${h.importance} sur 100">${[1, 2, 3, 4, 5].map(i => `<i class="${i <= barres ? 'plein' : ''}"></i>`).join('')}</span>${echapper(h.source)}${autres > 0 ? ' et ' + autres + (autres > 1 ? ' autres médias' : ' autre média') : ''}</span>
-      <p class="hot-resume">${echapper(h.resume)}</p>
+      ${h.resume && h.resume.trim() !== h.titre.trim() ? `<p class="hot-resume">${echapper(h.resume)}</p>` : ''}
     </a>${vote}`;
 }
 
