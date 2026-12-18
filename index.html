@@ -46,6 +46,25 @@
   .chargement { margin: 14px 0 4px; color: var(--gris); font-size: 15px; }
   .erreur { margin: 14px 0 4px; color: #9A2B2B; font-size: 14px; line-height: 1.4; }
 
+  /* Planning du jour */
+  .jour { list-style: none; margin: 10px 0 0; padding: 0; }
+  .jour li a { display: flex; gap: 12px; align-items: stretch; padding: 9px 0; }
+  .jour li + li a { border-top: 1px solid rgba(21,24,33,.07); }
+  .jour .trait { flex: none; width: 4px; border-radius: 2px; }
+  .jour .heure { flex: none; width: 52px; font-size: 14px; font-weight: 650; font-variant-numeric: tabular-nums; padding-top: 1px; }
+  .jour .heure small { display: block; font-weight: 500; color: var(--gris); font-size: 12px; }
+  .jour b { display: block; font-size: 16px; font-weight: 600; line-height: 1.3; }
+  .jour .lieu { display: block; margin-top: 2px; font-size: 13px; color: var(--gris); }
+  .jour .passe { opacity: .45; }
+  .important { margin-top: 14px; padding: 12px 14px 12px 12px; border-radius: 22px; background: rgba(255,255,255,.55); display: flex; align-items: center; gap: 14px; }
+  .important .jour-date { flex: none; width: 54px; height: 58px; border-radius: 16px; background: #fff; display: grid; place-content: center; text-align: center; box-shadow: 0 4px 12px rgba(21,24,33,.08); }
+  .important .jour-date small { font-size: 11px; font-weight: 650; text-transform: uppercase; letter-spacing: .04em; }
+  .important .jour-date strong { font-size: 24px; font-weight: 700; line-height: 1; }
+  .important .textes { flex: 1; min-width: 0; }
+  .important .etiquette { font-size: 11px; font-weight: 650; color: #B4561E; text-transform: uppercase; letter-spacing: .03em; }
+  .important b { display: block; font-size: 16px; font-weight: 650; margin-top: 2px; }
+  .important .lieu { display: block; margin-top: 2px; font-size: 13px; color: var(--gris); }
+
   /* Dernier post */
   .vues { display: flex; align-items: baseline; gap: 8px; margin-top: 8px; }
   .vues strong { font-size: 44px; font-weight: 700; letter-spacing: -.03em; line-height: 1; }
@@ -57,6 +76,14 @@
   .compteur svg { display: block; margin: 0 auto 4px; }
   .compteur b { display: block; font-size: 17px; font-weight: 700; }
   .compteur small { display: block; font-size: 11px; color: var(--gris); }
+  .reseaux { display: inline-flex; padding: 3px; border-radius: 16px; background: rgba(21,24,33,.07); }
+  .reseaux button { border: 0; background: none; font: inherit; font-size: 13px; font-weight: 600; color: var(--gris); padding: 5px 12px; border-radius: 13px; cursor: pointer; transition: background .2s, color .2s; }
+  .reseaux button[aria-pressed="true"] { background: #fff; color: var(--encre); box-shadow: 0 2px 6px rgba(21,24,33,.1); }
+  .ligne-haut.avec-onglets { align-items: center; }
+  .sous-titre { margin-top: 6px; font-size: 13px; color: var(--gris); }
+  .sous-titre:empty { display: none; }
+  .compteurs.trois { grid-template-columns: repeat(3, 1fr); }
+  .legende { margin: 12px 0 0; font-size: 14px; line-height: 1.4; color: var(--gris-fonce); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
   .pied { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-top: 14px; font-size: 12px; color: var(--gris); }
   .pied a { flex: none; font-size: 14px; font-weight: 600; color: var(--encre); padding: 8px 14px; border-radius: 18px; background: rgba(255,255,255,.55); }
 
@@ -85,18 +112,26 @@
   .raccourci .fleche { margin-left: auto; color: var(--gris); font-size: 20px; }
 
   /* Barre des parties (toujours visible) */
-  .barre { position: fixed; left: 12px; right: 82px; bottom: calc(env(safe-area-inset-bottom) + 18px); z-index: 5; display: flex; padding: 4px; border-radius: 31px; max-width: 520px; }
+  .barre { position: fixed; left: 82px; right: 12px; bottom: calc(env(safe-area-inset-bottom) + 18px); z-index: 5; display: flex; padding: 4px; border-radius: 31px; max-width: 520px; }
   .barre a { flex: 1; min-width: 0; min-height: 54px; border-radius: 27px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
              font-size: 10px; color: #2A2F3A; font-weight: 500; transition: transform .2s cubic-bezier(.3,1.6,.5,1), background .2s; }
   .barre a svg { stroke: currentColor; }
   .barre a.actif { color: var(--vert); font-weight: 650; background: rgba(255,255,255,.6); box-shadow: inset 0 1px 1px #fff, 0 6px 16px rgba(10,112,105,.18); transform: scale(1.06); }
-  .maison { position: fixed; right: 12px; bottom: calc(env(safe-area-inset-bottom) + 18px); z-index: 5; width: 62px; height: 62px; border-radius: 50%; display: grid; place-items: center; }
+  .maison { position: fixed; left: 12px; bottom: calc(env(safe-area-inset-bottom) + 18px); z-index: 5; width: 62px; height: 62px; border-radius: 50%; display: grid; place-items: center; }
   .maison img { width: 46px; height: 46px; border-radius: 50%; }
   .maison.actif { box-shadow: var(--relief), 0 0 0 3px rgba(10,112,105,.35); }
 
   /* Interface d'une partie */
   #frames { position: absolute; inset: 0; bottom: calc(env(safe-area-inset-bottom) + 96px); }
   #frames iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; background: #fff; border-radius: 0 0 28px 28px; }
+
+  /* Carte du Cerveau : tout l'écran passe au noir, la barre devient du verre fumé */
+  html.nuit, html.nuit body { background: #05040A; }
+  html.nuit .taches { display: none; }
+  html.nuit #frames iframe { background: #05040A; border-radius: 0; }
+  html.nuit .barre, html.nuit .maison { background: rgba(30,26,44,.62); box-shadow: inset 0 1px 0 rgba(255,255,255,.14), inset 0 0 0 1px rgba(255,255,255,.08), 0 10px 28px rgba(0,0,0,.55); }
+  html.nuit .barre a { color: rgba(255,246,228,.82); }
+  html.nuit .barre a:hover { background: rgba(255,255,255,.08); }
 
   /* Bandeau d'installation */
   #banner { display: flex; align-items: center; gap: 12px; padding: 10px 10px 10px 12px; border-radius: 26px; margin-bottom: 16px; }
@@ -125,23 +160,23 @@
   .choix input:checked::after { left: 23px; }
   .lien { display: block; margin: 6px auto 12px; background: none; border: 0; color: var(--gris); font-size: 13px; text-decoration: underline; cursor: pointer; }
 
-  /* Lion qui marche (6 poses) : ouverture de l'appli et chargements */
-  .lion { display: block; width: 72px; height: 53px; background: url(lion-marche.png) 0 0 / 432px 53px no-repeat; animation: marche-petit .75s steps(6) infinite; }
-  @keyframes marche-petit { to { background-position: -432px 0; } }
-  .lion.grand { width: 150px; height: 110px; background-size: 900px 110px; animation-name: marche-grand; }
-  @keyframes marche-grand { to { background-position: -900px 0; } }
+  /* Lion qui marche (12 poses) : ouverture de l'appli et chargements */
+  .lion { display: block; width: 72px; height: 51px; background: url(lion-marche.png) 0 0 / 864px 51px no-repeat; animation: marche-petit 1.3s steps(12) infinite; }
+  @keyframes marche-petit { to { background-position: -864px 0; } }
+  .lion.grand { width: 150px; height: 107px; background-size: 1800px 107px; animation-name: marche-grand; }
+  @keyframes marche-grand { to { background-position: -1800px 0; } }
   .attente { display: flex; flex-direction: column; align-items: center; gap: 8px; margin: 18px 0 6px; color: var(--gris); font-size: 14px; }
   #ouverture { position: fixed; inset: 0; z-index: 20; background: var(--fond); display: grid; place-items: center; transition: opacity .45s, visibility .45s; }
   #ouverture .taches { position: absolute; }
-  #ouverture .lion { position: relative; animation: marche-grand .75s steps(6) infinite, avance 1.6s cubic-bezier(.2,.7,.3,1) both; }
+  #ouverture .lion { position: relative; animation: marche-grand 1.3s steps(12) infinite, avance 1.6s cubic-bezier(.2,.7,.3,1) both; }
   @keyframes avance { from { transform: translateX(-40vw); } }
   #ouverture.fini { opacity: 0; visibility: hidden; }
   #frames .attente { position: absolute; inset: 0; margin: 0; justify-content: center; background: var(--fond); }
 
   /* Grand écran : la barre et la bulle restent groupées au centre */
   @media (min-width: 640px) {
-    .barre { left: calc(50% - 295px); right: auto; width: 520px; }
-    .maison { right: auto; left: calc(50% + 233px); }
+    .barre { left: calc(50% - 225px); right: auto; width: 520px; }
+    .maison { left: calc(50% - 295px); }
   }
 
   @media (prefers-reduced-motion: reduce) { .barre a, .choix input::after { transition: none; } .lion, #ouverture .lion { animation: none; } }
@@ -168,9 +203,22 @@
       </div>
       <div class="date" id="date-du-jour"></div>
 
-      <!-- Dernier post Instagram (Sheet « Stats pôle Com », rempli par Muse) -->
-      <section class="carte verre" id="post" aria-label="Dernier post Instagram">
-        <div class="ligne-haut"><b>Dernier post Instagram</b><span id="post-quand"></span></div>
+      <!-- Planning : événements du jour + prochain événement important (Apps Script « NovIA Planning », ?format=accueil) -->
+      <section class="carte verre" id="jour" aria-label="Au planning aujourd'hui">
+        <div class="ligne-haut"><b>Au planning aujourd'hui</b><span id="jour-quand"></span></div>
+        <div id="jour-corps"><div class="attente chargement"><span class="lion"></span>Chargement du planning…</div></div>
+      </section>
+
+      <!-- Dernier post Instagram (Muse) ou TikTok (SourceTikTok), Sheet « Stats pôle Com » -->
+      <section class="carte verre" id="post" aria-label="Dernier post">
+        <div class="ligne-haut avec-onglets">
+          <b>Dernier post</b>
+          <div class="reseaux" role="group" aria-label="Réseau">
+            <button type="button" data-reseau="instagram" aria-pressed="true">Instagram</button>
+            <button type="button" data-reseau="tiktok" aria-pressed="false">TikTok</button>
+          </div>
+        </div>
+        <div class="sous-titre" id="post-quand"></div>
         <div id="post-corps"><div class="attente chargement"><span class="lion"></span>Chargement des stats…</div></div>
       </section>
 
@@ -284,6 +332,8 @@ function route() {
   document.getElementById('app').hidden = !app;
   document.querySelectorAll('.barre a').forEach(a => a.classList.toggle('actif', a.dataset.cle === key));
   document.getElementById('maison').classList.toggle('actif', !app);
+  document.documentElement.classList.toggle('nuit', key === 'cerveau');
+  document.querySelector('meta[name=theme-color]').content = key === 'cerveau' ? '#05040A' : '#DCEFEA';
   if (!app) return;
   const vote = voteDemande(key, page, id);
   const requete = vote ? '?vote=' + encodeURIComponent(vote) : (startQuery[key] || '');
@@ -414,6 +464,7 @@ document.getElementById('notifs-fermer').onclick = () => document.getElementById
 // Les deux Apps Script sont lents au démarrage : on affiche d'abord la dernière version gardée, puis la nouvelle.
 const URL_STATS = 'https://script.google.com/macros/s/AKfycbzl-TbGEO8e4L8liWsb3sv4P2UqAZQ9y8pUmt2WcrDgTW9taHRzWXQtKngywE0nAR33/exec';
 const URL_RADAR_ACCUEIL = APPS.veille.url + '?format=accueil';
+const URL_PLANNING_ACCUEIL = APPS.planning.url + '?format=accueil';
 
 document.getElementById('date-du-jour').textContent =
   new Date().toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' }).replace(/^./, c => c.toUpperCase());
@@ -470,23 +521,53 @@ const COMPTEURS = {
   Enregistrements: { court: 'Enreg.', icone: '<path d="M6 4h12v16l-6-4-6 4z"/>' },
 };
 
+const COMPTEURS_TIKTOK = {
+  "J'aime": { court: "J'aime", icone: COMPTEURS.Likes.icone },
+  Commentaires: COMPTEURS.Commentaires,
+  Partages: COMPTEURS.Partages,
+};
+const RESEAUX = {
+  instagram: { publications: d => d.publications, compteurs: COMPTEURS, lien: /^https:\/\/(www\.)?instagram\.com\//, voir: 'Voir le post', releve: 'Relevé par Muse le ', vide: 'Aucune publication Instagram relevée pour l\'instant.' },
+  tiktok: { publications: d => d.tiktokPublications, compteurs: COMPTEURS_TIKTOK, lien: /^https:\/\/(www\.)?tiktok\.com\//, voir: 'Voir la vidéo', releve: 'Relevé le ', vide: 'Aucune vidéo TikTok relevée sur les 14 derniers jours.' },
+};
+let statsAccueil = null;
+let reseau = (() => { try { return localStorage.getItem('accueilReseau') === 'tiktok' ? 'tiktok' : 'instagram'; } catch (e) { return 'instagram'; } })();
+
+document.querySelectorAll('.reseaux button').forEach(b => b.onclick = () => {
+  reseau = b.dataset.reseau;
+  try { localStorage.setItem('accueilReseau', reseau); } catch (e) {}
+  if (statsAccueil) afficherPost(statsAccueil);
+  else document.querySelectorAll('.reseaux button').forEach(x => x.setAttribute('aria-pressed', x === b));
+});
+
 function afficherPost(d) {
-  // Muse ajoute une ligne figée à chaque relevé : on garde le relevé le plus récent de chaque publication
+  statsAccueil = d;
+  const r = RESEAUX[reseau];
+  document.querySelectorAll('.reseaux button').forEach(b => b.setAttribute('aria-pressed', b.dataset.reseau === reseau));
+  const corps = document.getElementById('post-corps');
+  const publications = r.publications(d);
+  if (!publications) { // onglet TikTok absent du Sheet : le script TikTok n'a encore jamais tourné
+    document.getElementById('post-quand').textContent = '';
+    corps.innerHTML = '<p class="chargement">TikTok n\'est pas encore branché aux stats.</p>';
+    return;
+  }
+  // Une ligne figée par relevé : on garde le relevé le plus récent de chaque publication
   const parLien = {};
-  d.publications.forEach(p => {
+  publications.forEach(p => {
     const actuel = parLien[p['Lien']];
     if (!actuel || dateFr(p['Récupéré le']) >= dateFr(actuel['Récupéré le'])) parLien[p['Lien']] = p;
   });
   const releves = Object.values(parLien).filter(p => dateFr(p['Date'])).sort((a, b) => dateFr(b['Date']) - dateFr(a['Date']));
   if (!releves.length) {
-    document.getElementById('post-corps').innerHTML = '<p class="chargement">Aucune publication relevée pour l\'instant.</p>';
+    document.getElementById('post-quand').textContent = '';
+    corps.innerHTML = '<p class="chargement">' + r.vide + '</p>';
     return;
   }
   const post = releves[0];
   const vues = nb(post['Vues']);
-  const type = String(post['Type'] || 'post');
-  // Comparaison avec la moyenne des autres posts du même type (réel, carrousel…)
-  const autres = releves.slice(1).filter(p => p['Type'] === post['Type'] && nb(p['Vues']) !== null).map(p => nb(p['Vues']));
+  const type = reseau === 'tiktok' ? 'Vidéo' : String(post['Type'] || 'post');
+  // Comparaison avec la moyenne des autres publications du même type (réel, carrousel… ; toutes les vidéos pour TikTok)
+  const autres = releves.slice(1).filter(p => (reseau === 'tiktok' || p['Type'] === post['Type']) && nb(p['Vues']) !== null).map(p => nb(p['Vues']));
   let comparaison = '';
   if (vues !== null && autres.length >= 2) {
     const moyenne = autres.reduce((a, b) => a + b, 0) / autres.length;
@@ -500,14 +581,16 @@ function afficherPost(d) {
   }
   document.getElementById('post-quand').textContent = type + ' · ' +
     dateFr(post['Date']).toLocaleDateString('fr-FR', { weekday: 'short', day: 'numeric', month: 'short' });
-  document.getElementById('post-corps').innerHTML = `
+  const compteurs = Object.entries(r.compteurs);
+  corps.innerHTML = `
     <a href="#statscom" class="vues"><strong>${nombre(vues)}</strong><span>vues</span></a>
     ${comparaison ? `<div class="comparaison">${comparaison}</div>` : ''}
-    <div class="compteurs">${Object.entries(COMPTEURS).map(([k, c]) => `<div class="compteur">
+    ${reseau === 'tiktok' && post['Description'] ? `<p class="legende">${echapper(post['Description'])}</p>` : ''}
+    <div class="compteurs${compteurs.length === 3 ? ' trois' : ''}">${compteurs.map(([k, c]) => `<div class="compteur">
       <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#0A7069" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${c.icone}</svg>
       <b>${nombre(nb(post[k]))}</b><small>${c.court}</small></div>`).join('')}</div>
-    <div class="pied"><span>Relevé par Muse le ${echapper(post['Récupéré le'])}</span>
-      ${/^https:\/\/(www\.)?instagram\.com\//.test(post['Lien']) ? `<a href="${echapper(post['Lien'])}" target="_blank" rel="noopener">Voir le post ↗</a>` : ''}</div>`;
+    <div class="pied"><span>${r.releve}${echapper(post['Récupéré le'])}</span>
+      ${r.lien.test(post['Lien']) ? `<a href="${echapper(post['Lien'])}" target="_blank" rel="noopener">${r.voir} ↗</a>` : ''}</div>`;
 }
 
 function afficherHot(d) {
@@ -538,11 +621,43 @@ function afficherHot(d) {
     </a>${vote}`;
 }
 
+const heure = ms => new Date(ms).toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' });
+
+function afficherJour(d) {
+  const maintenant = Date.now();
+  const minuit = new Date().setHours(0, 0, 0, 0);
+  const evenements = d.aujourdhui.filter(e => e.end > minuit && e.start < minuit + 864e5); // la version gardée peut dater d'hier
+  const n = evenements.length;
+  document.getElementById('jour-quand').textContent = n ? n + (n > 1 ? ' événements' : ' événement') : '';
+  const liste = n
+    ? '<ul class="jour">' + evenements.map(e => `<li><a href="#planning" class="${e.end <= maintenant ? 'passe' : ''}">
+        <span class="trait" style="background:${echapper(e.color)}"></span>
+        <span class="heure">${e.allDay ? 'Journée' : heure(e.start) + '<small>' + heure(e.end) + '</small>'}</span>
+        <span><b>${echapper(e.title)}</b><span class="lieu">${echapper(e.pole)}${e.location ? ' · ' + echapper(e.location) : ''}</span></span>
+      </a></li>`).join('') + '</ul>'
+    : '<p class="chargement">Rien au planning aujourd\'hui.</p>';
+  let important = '';
+  if (d.important) {
+    const e = d.important;
+    const debut = new Date(e.start);
+    const aujourdhui = new Date(); aujourdhui.setHours(0, 0, 0, 0);
+    const jours = Math.round((new Date(debut).setHours(0, 0, 0, 0) - aujourdhui) / 864e5);
+    const quand = jours <= 0 ? 'En cours' : jours === 1 ? 'Demain' : 'Dans ' + jours + ' jours';
+    important = `<a href="#planning" class="important">
+      <span class="jour-date"><small style="color:var(--vert)">${debut.toLocaleDateString('fr-FR', { month: 'short' }).replace('.', '')}</small><strong>${debut.getDate()}</strong></span>
+      <span class="textes"><span class="etiquette">Prochain événement important</span>
+        <b>${echapper(e.title)}</b><span class="lieu">${[quand + (e.allDay ? '' : ' à ' + heure(e.start)), e.location].filter(Boolean).map(echapper).join(' · ')}</span></span>
+    </a>`;
+  }
+  document.getElementById('jour-corps').innerHTML = liste + important;
+}
+
 // Ouverture : le lion traverse l'écran puis s'efface
 const debutOuverture = Date.now();
 window.addEventListener('load', () => setTimeout(() => document.getElementById('ouverture').classList.add('fini'),
   Math.max(0, 1600 - (Date.now() - debutOuverture))));
 
+chargerAccueil('accueilPlanning', URL_PLANNING_ACCUEIL, afficherJour, 'jour-corps');
 chargerAccueil('accueilStats', URL_STATS, afficherPost, 'post-corps');
 chargerAccueil('accueilRadar', URL_RADAR_ACCUEIL, afficherHot, 'hot-corps');
 </script>
