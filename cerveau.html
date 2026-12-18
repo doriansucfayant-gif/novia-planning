@@ -5,11 +5,11 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Carte du Cerveau</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@600;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@500;600;700&display=swap" rel="stylesheet">
 <style>
 :root{--fond:#05040A;--creme:#FFF6E4;--gris:#B9B4CC;--trait:rgba(255,246,228,.14)}
 *{box-sizing:border-box}
-html,body{margin:0;height:100%;background:var(--fond);color:var(--creme);font-family:Montserrat,system-ui,sans-serif;overflow:hidden}
+html,body{margin:0;height:100%;background:var(--fond);color:var(--creme);font-family:Figtree,system-ui,sans-serif;overflow:hidden}
 #scene{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}
 .barre{position:fixed;left:0;right:0;display:flex;gap:8px;padding:12px;justify-content:center;flex-wrap:wrap;pointer-events:none}
 .barre>*{pointer-events:auto}
@@ -18,10 +18,10 @@ html,body{margin:0;height:100%;background:var(--fond);color:var(--creme);font-fa
 #aller::-webkit-scrollbar{display:none}
 #aller button{flex:none}
 @media (min-width:900px){#aller{justify-content:center}}
-button{font:700 13px Montserrat,sans-serif;color:var(--creme);background:rgba(18,14,28,.72);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border:1px solid var(--trait);border-radius:999px;padding:0 16px;min-height:44px;cursor:pointer}
+button{font:600 13px Figtree,sans-serif;color:var(--creme);background:rgba(255,255,255,.12);backdrop-filter:blur(18px) saturate(180%);-webkit-backdrop-filter:blur(18px) saturate(180%);border:0;box-shadow:inset 0 1px 1px rgba(255,255,255,.35),inset 0 0 0 1px rgba(255,255,255,.12);border-radius:999px;padding:0 16px;min-height:44px;cursor:pointer}
 button:hover{border-color:rgba(255,246,228,.45)}
-button[aria-pressed=true]{background:var(--creme);color:#120E1C}
-button:focus-visible{outline:3px solid #99F0FF;outline-offset:2px}
+button[aria-pressed=true]{background:#DCEFEA;color:#0A7069}
+button:focus-visible{outline:3px solid #B9EAD6;outline-offset:2px}
 #aller button{min-height:40px;padding:0 12px;font-size:12px}
 #aller button::before{content:"";display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--c);margin-right:7px;vertical-align:0}
 #styles button{min-height:36px;font-size:12px;padding:0 12px}
@@ -75,8 +75,8 @@ function nuage(liste){const g=new THREE.BufferGeometry(),n=liste.length,pos=new 
 function traits(segs,op){const g=new THREE.BufferGeometry(),pos=[],col=[];segs.forEach(([a,b,ca,cb])=>{pos.push(a.x,a.y,a.z,b.x,b.y,b.z);const A=new THREE.Color(ca),B=new THREE.Color(cb||ca);col.push(A.r,A.g,A.b,B.r,B.g,B.b)});
   g.setAttribute("position",new THREE.Float32BufferAttribute(pos,3));g.setAttribute("color",new THREE.Float32BufferAttribute(col,3));
   return new THREE.LineSegments(g,new THREE.LineBasicMaterial({vertexColors:true,transparent:true,opacity:op,blending:THREE.AdditiveBlending,depthWrite:false}))}
-function etiquette(txt,coul,h){const c=document.createElement("canvas"),x=c.getContext("2d");x.font="800 64px Montserrat, sans-serif";const w=Math.ceil(x.measureText(txt).width)+40;c.width=w;c.height=96;
-  x.font="800 64px Montserrat, sans-serif";x.shadowColor=coul;x.shadowBlur=18;x.fillStyle=coul;x.textBaseline="middle";x.fillText(txt,20,50);
+function etiquette(txt,coul,h){const c=document.createElement("canvas"),x=c.getContext("2d");x.font="700 64px Figtree, sans-serif";const w=Math.ceil(x.measureText(txt).width)+40;c.width=w;c.height=96;
+  x.font="700 64px Figtree, sans-serif";x.shadowColor=coul;x.shadowBlur=18;x.fillStyle=coul;x.textBaseline="middle";x.fillText(txt,20,50);
   const s=new THREE.Sprite(new THREE.SpriteMaterial({map:new THREE.CanvasTexture(c),transparent:true,depthWrite:false}));s.scale.set(h*w/96,h,1);return s}
 const sortes=n=>n.k===0?34:n.k===1?18:n.k===2?7+Math.sqrt(n.nb.length)*1.6:4;
 
