@@ -95,14 +95,20 @@
   .jauge { display: inline-flex; gap: 4px; vertical-align: middle; margin-right: 6px; }
   .jauge i { width: 22px; height: 6px; border-radius: 3px; background: rgba(21,24,33,.12); }
   .jauge i.plein { background: #E8A33A; }
-  .vote { margin-top: 16px; padding: 14px 14px 14px 16px; border-radius: 22px; background: rgba(255,255,255,.55); display: flex; align-items: center; gap: 12px; }
-  .vote .textes { flex: 1; min-width: 0; }
-  .vote b { display: block; font-size: 15px; font-weight: 650; }
-  .vote small { display: block; margin-top: 4px; font-size: 13px; color: var(--gris); }
-  .vote .jauge { display: flex; margin: 8px 0 0; }
+  /* Vote en cours : pastille au-dessus de la barre, seulement sur l'accueil (comme le mini-lecteur de Spotify) */
+  .vote-direct { position: fixed; left: 12px; right: 12px; bottom: calc(env(safe-area-inset-bottom) + 92px); z-index: 5; max-width: 586px; margin: 0 auto;
+                 display: flex; align-items: center; gap: 12px; padding: 8px 8px 8px 10px; border-radius: 28px; background: rgba(255,255,255,.72);
+                 animation: monte .45s cubic-bezier(.3,1.4,.5,1); }
+  @keyframes monte { from { transform: translateY(16px); opacity: 0; } }
+  @media (prefers-reduced-motion: reduce) { .vote-direct { animation: none; } }
+  .vote-direct .anneau { flex: none; }
+  .vote-direct .textes { flex: 1; min-width: 0; }
+  .vote-direct small { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-size: 12px; font-weight: 600; color: var(--vert); }
+  .vote-direct b { display: block; font-size: 15px; font-weight: 650; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .vote-direct .bouton { min-height: 40px; padding: 0 18px; font-size: 14px; }
+  .home.avec-vote { padding-bottom: 196px; }
   .bouton { flex: none; min-height: 46px; padding: 0 22px; border-radius: 23px; background: var(--vert); color: #fff; display: grid; place-items: center;
             font-weight: 650; font-size: 15px; border: 0; cursor: pointer; box-shadow: inset 0 1px 1px rgba(255,255,255,.5), 0 8px 18px rgba(10,112,105,.3); }
-  .sans-vote { margin-top: 14px; font-size: 13px; color: var(--gris); }
 
   /* Raccourci Carte du Cerveau */
   .raccourci { display: flex; gap: 14px; align-items: center; padding: 13px 16px; border-radius: 24px; }
@@ -247,7 +253,7 @@
         <div id="post-corps"><div class="attente chargement"><span class="lion"></span>Chargement des stats…</div></div>
       </section>
 
-      <!-- Dernière actu de la Hot list du Radar IA + vote en cours -->
+      <!-- Dernière actu de la Hot list du Radar IA (le vote en cours est dans la pastille #vote-direct) -->
       <section class="carte verre" id="hot" aria-label="Hot list du Radar IA">
         <div class="ligne-haut"><b>Hot list</b><span id="hot-quand"></span></div>
         <div id="hot-corps"><div class="attente chargement"><span class="lion"></span>Chargement du Radar IA…</div></div>
@@ -274,6 +280,7 @@
     <a href="#veille" data-cle="veille"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3.5"/><path d="M12 12l5.5-5.5"/></svg><span>Radar</span></a>
     <a href="#statscom" data-cle="statscom"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 19v-7M10 19V6M15 19v-4M20 19V9"/></svg><span>Stats</span></a>
   </nav>
+  <a class="vote-direct verre" id="vote-direct" href="#veille" hidden></a>
   <a class="maison verre" href="#" id="maison" aria-label="Accueil"><img src="logo.png" alt=""></a>
 
   <!-- AIDE INSTALLATION IPHONE -->
@@ -390,6 +397,7 @@ function route() {
   depuisAccueil = !app;
   document.getElementById('home').hidden = !!app;
   document.getElementById('app').hidden = !app;
+  afficherVote();
   document.querySelectorAll('.barre a').forEach(a => a.classList.toggle('actif', a.dataset.cle === key));
   document.getElementById('maison').classList.toggle('actif', !app);
   document.documentElement.classList.toggle('nuit', key === 'cerveau');
@@ -655,7 +663,29 @@ function afficherPost(d) {
       ${r.lien.test(post['Lien']) ? `<a href="${echapper(post['Lien'])}" target="_blank" rel="noopener">${r.voir} ↗</a>` : ''}</div>`;
 }
 
+// Pastille du vote en cours (Radar ?format=accueil → vote), visible seulement sur l'accueil
+var voteEnCours = null; // var : route() s'en sert avant cette ligne
+function afficherVote() {
+  const el = document.getElementById('vote-direct');
+  const v = voteEnCours;
+  const visible = !!v && !APPS[location.hash.slice(1).split('/')[0]] && new Date(v.fermeLe) > Date.now(); // la version gardée peut être expirée
+  el.hidden = !visible;
+  document.querySelector('.home').classList.toggle('avec-vote', visible);
+  if (!visible) return;
+  const r = 17, tour = 2 * Math.PI * r, part = tour * Math.min(v.pour, v.requis) / v.requis;
+  el.href = '#veille/vote/' + encodeURIComponent(v.id);
+  el.setAttribute('aria-label', 'Vote des responsables : ' + v.titre + ', ' + v.pour + ' pour sur ' + v.requis + '. Voter');
+  el.innerHTML = `<svg class="anneau" width="42" height="42" viewBox="0 0 42 42" aria-hidden="true">
+      <circle cx="21" cy="21" r="${r}" fill="none" stroke="rgba(21,24,33,.1)" stroke-width="4"/>
+      <circle cx="21" cy="21" r="${r}" fill="none" stroke="#0A7069" stroke-width="4" stroke-linecap="round" stroke-dasharray="${part.toFixed(1)} ${tour.toFixed(1)}" transform="rotate(-90 21 21)"/>
+      <text x="21" y="22" text-anchor="middle" dominant-baseline="middle" font-size="12" font-weight="700" fill="#151821">${v.pour}/${v.requis}</text></svg>
+    <span class="textes"><small>Vote en cours · fin ${dans(new Date(v.fermeLe))}</small><b>${echapper(v.titre)}</b></span>
+    <span class="bouton">Voter</span>`;
+}
+
 function afficherHot(d) {
+  voteEnCours = d.vote || null;
+  afficherVote();
   const corps = document.getElementById('hot-corps');
   if (!d.hot) {
     document.getElementById('hot-quand').textContent = '';
@@ -666,21 +696,12 @@ function afficherHot(d) {
   const barres = Math.max(1, Math.round(h.importance / 20)); // importance 1-100 → 1 à 5 barres
   const autres = h.nbSources - 1;
   document.getElementById('hot-quand').textContent = ilYa(new Date(h.ajoute));
-  let vote = '<p class="sans-vote">Aucun vote en cours.</p>';
-  if (d.vote) {
-    const v = d.vote;
-    vote = `<div class="vote">
-      <span class="textes"><b>${v.sujet === h.sujet ? 'Vote en cours sur cette actu' : 'Vote en cours : ' + echapper(v.titre)}</b>
-        <span class="jauge" aria-hidden="true">${Array.from({ length: v.requis }, (_, i) => `<i class="${i < v.pour ? 'plein' : ''}"></i>`).join('')}</span>
-        <small>${v.pour} « pour » sur ${v.requis} · se ferme ${dans(new Date(v.fermeLe))}</small></span>
-      <a class="bouton" href="#veille/vote/${encodeURIComponent(v.id)}">Voter</a></div>`;
-  }
   corps.innerHTML = `
     <a href="#veille">
       <span class="hot-titre">${echapper(h.titre)}</span>
       <span class="hot-source"><span class="jauge" role="img" aria-label="Importance ${h.importance} sur 100">${[1, 2, 3, 4, 5].map(i => `<i class="${i <= barres ? 'plein' : ''}"></i>`).join('')}</span>${echapper(h.source)}${autres > 0 ? ' et ' + autres + (autres > 1 ? ' autres médias' : ' autre média') : ''}</span>
       ${h.resume && h.resume.trim() !== h.titre.trim() ? `<p class="hot-resume">${echapper(h.resume)}</p>` : ''}
-    </a>${vote}`;
+    </a>`;
 }
 
 const heure = ms => new Date(ms).toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' });
