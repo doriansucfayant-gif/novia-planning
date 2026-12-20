@@ -160,7 +160,7 @@ function boucle(now){requestAnimationFrame(boucle);if(anim)anim(now);matPts.unif
 requestAnimationFrame(boucle);
 setTimeout(()=>document.getElementById("aide").style.opacity=0,6000);
 }
-fetch(SOURCE).then(r=>{if(!r.ok)throw new Error("HTTP "+r.status);return r.json()}).then(demarrer).catch(e=>{document.getElementById("aide").textContent="Carte indisponible pour le moment ("+e.message+").";console.error(e)});
+fetch(SOURCE).then(r=>{if(!r.ok)throw new Error("HTTP "+r.status);return r.json()}).then(demarrer).catch(e=>{document.getElementById("aide").textContent="Carte indisponible pour le moment ("+e.message+").";console.error(e)}).finally(()=>{if(parent!==window)parent.postMessage({novia:"pret"},"*")}); // dans l'appli : la coquille retire le lion
 
 </script>
 </body>

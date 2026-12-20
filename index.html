@@ -131,6 +131,7 @@
   html.nuit #frames iframe { background: #05040A; border-radius: 0; }
   html.nuit .barre, html.nuit .maison { background: rgba(30,26,44,.62); box-shadow: inset 0 1px 0 rgba(255,255,255,.14), inset 0 0 0 1px rgba(255,255,255,.08), 0 10px 28px rgba(0,0,0,.55); }
   html.nuit .barre a { color: rgba(255,246,228,.82); }
+  html.nuit #frames .attente { background: #05040A; color: rgba(255,246,228,.7); }
   html.nuit .barre a:hover { background: rgba(255,255,255,.08); }
 
   /* Bandeau d'installation */
@@ -168,7 +169,7 @@
   .attente { display: flex; flex-direction: column; align-items: center; gap: 8px; margin: 18px 0 6px; color: var(--gris); font-size: 14px; }
   #ouverture { position: fixed; inset: 0; z-index: 20; background: var(--fond); display: grid; place-items: center; transition: opacity .45s, visibility .45s; }
   #ouverture .taches { position: absolute; }
-  #ouverture .lion { position: relative; animation: marche-grand 1.3s steps(12) infinite, avance 1.6s cubic-bezier(.2,.7,.3,1) both; }
+  #ouverture .lion { position: relative; animation: marche-grand 1.3s steps(12) infinite, avance .8s cubic-bezier(.2,.7,.3,1) both; }
   @keyframes avance { from { transform: translateX(-40vw); } }
   #ouverture.fini { opacity: 0; visibility: hidden; }
   #frames .attente { position: absolute; inset: 0; margin: 0; justify-content: center; background: var(--fond); }
@@ -349,6 +350,38 @@ function voteDemande(key, page, id) {
   return id;
 }
 
+// Crée l'iframe d'une partie (une seule fois, puis gardée en mémoire), cachée tant qu'on ne l'affiche pas.
+// Le lion marche jusqu'à ce que la partie dise « prête » (ses données sont affichées) : un seul chargement visible.
+function creerPartie(key, requete) {
+  const frame = document.createElement('iframe');
+  frame.title = 'NovIA ' + APPS[key].title;
+  frame.src = APPS[key].url + (requete || '');
+  frame.hidden = true;
+  const attente = document.createElement('div');
+  attente.className = 'attente';
+  attente.hidden = true;
+  attente.innerHTML = '<span class="lion grand"></span>Chargement…';
+  document.getElementById('frames').append(frame, attente);
+  frames[key] = frame;
+}
+// Message « prêt » envoyé par une partie : depuis la page elle-même (parties du dépôt)
+// ou depuis la page intérieure d'un Apps Script (2 cadres imbriqués dans notre iframe) : on remonte les fenêtres parentes
+function partieDe(fenetre) {
+  for (let w = fenetre; w && w !== window; w = w.parent) {
+    const key = Object.keys(frames).find(k => frames[k].contentWindow === w);
+    if (key) return key;
+    if (w === w.parent) return null;
+  }
+  return null;
+}
+window.addEventListener('message', e => {
+  if (!e.data || e.data.novia !== 'pret' || !e.source) return;
+  const key = partieDe(e.source);
+  if (!key) return;
+  const attente = frames[key].nextElementSibling;
+  if (attente && attente.classList.contains('attente')) attente.remove();
+});
+
 let depuisAccueil = false; // vrai si l'accueil est affiché (une partie ouverte depuis l'accueil grandit)
 function route() {
   const [key, page, id] = location.hash.slice(1).split('/');
@@ -364,17 +397,8 @@ function route() {
   if (!app) return;
   const vote = voteDemande(key, page, id);
   const requete = vote ? '?vote=' + encodeURIComponent(vote) : (startQuery[key] || '');
-  if (!frames[key]) { // chargée une seule fois, puis gardée en mémoire
-    const frame = document.createElement('iframe');
-    frame.title = 'NovIA ' + app.title;
-    frame.src = app.url + requete;
-    const attente = document.createElement('div'); // le lion marche jusqu'à ce que la partie soit chargée
-    attente.className = 'attente';
-    attente.innerHTML = '<span class="lion grand"></span>Chargement…';
-    frame.addEventListener('load', () => attente.remove(), { once: true });
-    document.getElementById('frames').append(frame, attente);
-    frames[key] = frame;
-  } else if (vote) {
+  if (!frames[key]) creerPartie(key, requete);
+  else if (vote) {
     frames[key].src = app.url + requete; // déjà ouverte : recharge sur le vote demandé
   }
   if (vote) history.replaceState(null, '', '#' + key); // le même lien pourra rouvrir le vote
@@ -695,7 +719,15 @@ const debutOuverture = Date.now();
 window.addEventListener('load', () => setTimeout(() => {
   document.getElementById('ouverture').classList.add('fini');
   document.querySelector('.colonne').classList.add('revele'); // les cartes se révèlent quand le lion s'efface
-}, Math.max(0, 1600 - (Date.now() - debutOuverture))));
+  // Puis les parties se chargent en arrière-plan, l'une après l'autre : elles s'ouvrent ensuite sans attendre
+  const aPrecharger = ['planning', 'veille', 'reunions', 'statscom', 'prospection'].filter(k => !frames[k]);
+  (function suivante() {
+    const key = aPrecharger.shift();
+    if (!key) return;
+    if (!frames[key]) creerPartie(key, startQuery[key]);
+    setTimeout(suivante, 1500);
+  })();
+}, Math.max(0, 800 - (Date.now() - debutOuverture))));
 
 chargerAccueil('accueilPlanning', URL_PLANNING_ACCUEIL, afficherJour, 'jour-corps');
 chargerAccueil('accueilStats', URL_STATS, afficherPost, 'post-corps');

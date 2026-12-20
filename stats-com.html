@@ -456,6 +456,27 @@ function choisirOnglet(nom) {
 ['instagram', 'tiktok'].forEach(n => document.getElementById('o-' + n).addEventListener('click', () => choisirOnglet(n)));
 choisirOnglet(location.hash === '#tiktok' ? 'tiktok' : 'instagram');
 
+// Dans l'appli, prévient la coquille que la partie est prête (elle retire alors le lion)
+function pret() { if (parent !== window) parent.postMessage({ novia: 'pret' }, '*'); }
+
+// Affiche tout de suite la dernière version gardée, puis la remplace par la nouvelle
+function afficherGarde() {
+  let garde = null;
+  try { garde = JSON.parse(localStorage.getItem('accueilStats')); } catch (e) { /* stockage indisponible */ }
+  if (!garde) return;
+  document.getElementById('chargement').hidden = true;
+  document.getElementById('contenu').hidden = false;
+  try {
+    afficher(garde);
+  } catch (e) { // version gardée illisible : on attend simplement le serveur
+    console.error(e);
+    document.getElementById('chargement').hidden = false;
+    document.getElementById('contenu').hidden = true;
+    return;
+  }
+  pret();
+}
+
 async function charger() {
   const bouton = document.getElementById('actualiser');
   bouton.disabled = true;
@@ -467,6 +488,7 @@ async function charger() {
     document.getElementById('chargement').hidden = true;
     document.getElementById('contenu').hidden = false;
     afficher(d);
+    try { localStorage.setItem('accueilStats', JSON.stringify(d)); } catch (e) {}
   } catch (e) {
     document.getElementById('chargement').hidden = true;
     const erreur = document.getElementById('erreur');
@@ -474,9 +496,11 @@ async function charger() {
     erreur.hidden = false;
   } finally {
     bouton.disabled = false;
+    pret();
   }
 }
 document.getElementById('actualiser').addEventListener('click', charger);
+afficherGarde();
 charger();
 </script>
 </body>
