@@ -117,6 +117,9 @@
   .raccourci small { display: block; font-size: 13px; color: var(--gris); }
   .raccourci .fleche { margin-left: auto; color: var(--gris); font-size: 20px; }
 
+  #raccourci-nuit { margin-bottom: 14px; }
+  #raccourci-nuit strong { flex: none; font-size: 26px; font-weight: 700; letter-spacing: -.03em; color: var(--vert); font-variant-numeric: tabular-nums; }
+
   /* Barre des parties (toujours visible) */
   .barre { position: fixed; left: 82px; right: 12px; bottom: calc(env(safe-area-inset-bottom) + 18px); z-index: 5; display: flex; padding: 4px; border-radius: 31px; max-width: 520px; }
   .barre a { flex: 1; min-width: 0; min-height: 54px; border-radius: 27px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
@@ -240,6 +243,12 @@
         <div id="jour-corps"><div class="attente chargement"><span class="lion"></span>Chargement du planning…</div></div>
       </section>
 
+      <a class="raccourci verre" id="raccourci-nuit" href="#nuit">
+        <strong id="nuit-jours"></strong>
+        <span><b>Nuit de l'IA</b><small>Salles, checklist et déroulé de la soirée</small></span>
+        <span class="fleche" aria-hidden="true">›</span>
+      </a>
+
       <!-- Dernier post Instagram (Muse) ou TikTok (SourceTikTok), Sheet « Stats pôle Com » -->
       <section class="carte verre" id="post" aria-label="Dernier post">
         <div class="ligne-haut avec-onglets">
@@ -267,7 +276,7 @@
     </div></div>
   </div>
 
-  <!-- INTERFACE D'UNE PARTIE (Planning, Réunions, Prospection, Radar IA, Statistiques ou Carte du Cerveau) -->
+  <!-- INTERFACE D'UNE PARTIE (Planning, Réunions, Prospection, Radar IA, Statistiques, Nuit de l'IA ou Carte du Cerveau) -->
   <div id="app" class="view" hidden>
     <div id="frames"></div>
   </div>
@@ -326,6 +335,10 @@ const APPS = {
   statscom: {
     title: 'Statistiques pôle Com',
     url: 'stats-com.html',
+  },
+  nuit: {
+    title: 'Nuit de l\'IA',
+    url: 'nuit.html',
   },
   cerveau: {
     title: 'Carte du Cerveau',
@@ -741,7 +754,7 @@ window.addEventListener('load', () => setTimeout(() => {
   document.getElementById('ouverture').classList.add('fini');
   document.querySelector('.colonne').classList.add('revele'); // les cartes se révèlent quand le lion s'efface
   // Puis les parties se chargent en arrière-plan, l'une après l'autre : elles s'ouvrent ensuite sans attendre
-  const aPrecharger = ['planning', 'veille', 'reunions', 'statscom', 'prospection'].filter(k => !frames[k]);
+  const aPrecharger = ['planning', 'veille', 'reunions', 'statscom', 'prospection', 'nuit'].filter(k => !frames[k]);
   (function suivante() {
     const key = aPrecharger.shift();
     if (!key) return;
@@ -749,6 +762,11 @@ window.addEventListener('load', () => setTimeout(() => {
     setTimeout(suivante, 1500);
   })();
 }, Math.max(0, 800 - (Date.now() - debutOuverture))));
+
+// Compte à rebours de la Nuit de l'IA (1er avril 2027) ; la carte disparaît après la soirée
+const joursNuit = Math.round((new Date(2027, 3, 1) - new Date().setHours(0, 0, 0, 0)) / 864e5);
+document.getElementById('nuit-jours').textContent = joursNuit > 0 ? 'J-' + joursNuit : 'Jour J';
+document.getElementById('raccourci-nuit').hidden = joursNuit < -1;
 
 chargerAccueil('accueilPlanning', URL_PLANNING_ACCUEIL, afficherJour, 'jour-corps');
 chargerAccueil('accueilStats', URL_STATS, afficherPost, 'post-corps');
