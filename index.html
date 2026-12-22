@@ -118,6 +118,7 @@
   .raccourci .fleche { margin-left: auto; color: var(--gris); font-size: 20px; }
 
   #raccourci-nuit { margin-bottom: 14px; }
+  .raccourci + .raccourci { margin-top: 14px; }
   #raccourci-nuit strong { flex: none; font-size: 26px; font-weight: 700; letter-spacing: -.03em; color: var(--vert); font-variant-numeric: tabular-nums; }
 
   /* Barre des parties (toujours visible) */
@@ -273,10 +274,16 @@
         <span><b>Carte du Cerveau</b><small>Les pôles et leurs liens, en 3D</small></span>
         <span class="fleche" aria-hidden="true">›</span>
       </a>
+
+      <a class="raccourci verre" href="#agents">
+        <span class="pastille"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#0A7069" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 18c1.5 1.3 3 1.3 4.5 0s3-1.3 4.5 0 3 1.3 4.5 0 3-1.3 4.5 0"/><path d="M6 15c1.5-2 3.6-3 6-3s4.5 1 6 3"/><path d="M12 12c0-3 .4-5 1.5-7M13.5 5c-1.8-1.5-4-1.3-5.5.3M13.5 5c2-.9 4-.2 5 1.5M13.5 5c1.2 1 1.7 2.4 1.4 4"/></svg></span>
+        <span><b>Les agents en action</b><small>Ce que font nos IA, en direct</small></span>
+        <span class="fleche" aria-hidden="true">›</span>
+      </a>
     </div></div>
   </div>
 
-  <!-- INTERFACE D'UNE PARTIE (Planning, Réunions, Prospection, Radar IA, Statistiques, Nuit de l'IA ou Carte du Cerveau) -->
+  <!-- INTERFACE D'UNE PARTIE (Planning, Réunions, Prospection, Radar IA, Statistiques, Nuit de l'IA, Agents ou Carte du Cerveau) -->
   <div id="app" class="view" hidden>
     <div id="frames"></div>
   </div>
@@ -339,6 +346,10 @@ const APPS = {
   nuit: {
     title: 'Nuit de l\'IA',
     url: 'nuit.html',
+  },
+  agents: { // état réel des agents : la page lit le pointage du Gardien chaque minute
+    title: 'Les agents en action',
+    url: 'agents.html',
   },
   cerveau: {
     title: 'Carte du Cerveau',
