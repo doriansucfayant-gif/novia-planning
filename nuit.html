@@ -1,0 +1,409 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#DCEFEA">
+<title>Nuit de l'IA · NovIA</title>
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;650;700&display=swap" rel="stylesheet">
+<style>
+  /* Style « Lagon » : mêmes bulles de verre que l'accueil de l'appli (index.html) */
+  :root { --fond: #DCEFEA; --encre: #151821; --gris: #5C6273; --gris-fonce: #3A4050; --vert: #0A7069; --verre: rgba(255,255,255,.42);
+          --relief: inset 0 1px 1px rgba(255,255,255,.95), inset 0 -1px 1px rgba(0,0,0,.05), inset 0 0 0 1px rgba(255,255,255,.5), 0 10px 28px rgba(40,50,80,.12); }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  [hidden] { display: none !important; }
+  html { background: var(--fond); }
+  body { margin: 0; padding: calc(env(safe-area-inset-top) + 40px) 14px 40px; color: var(--encre); font-family: 'Figtree', Arial, sans-serif; }
+  button { font-family: inherit; }
+  main { position: relative; max-width: 560px; margin: 0 auto; }
+  h1 { margin: 0 0 0 6px; font-size: 34px; font-weight: 700; letter-spacing: -.02em; }
+  .taches { position: fixed; inset: -40px; filter: blur(30px); pointer-events: none;
+            background: radial-gradient(circle at 85% 8%, #FFE0A8 0 90px, transparent 200px),
+                        radial-gradient(circle at 5% 45%, #BEE3F5 0 110px, transparent 230px),
+                        radial-gradient(circle at 90% 85%, #B9EAD6 0 90px, transparent 210px); }
+  .verre { background: var(--verre); -webkit-backdrop-filter: blur(18px) saturate(180%); backdrop-filter: blur(18px) saturate(180%); box-shadow: var(--relief); }
+  .date { margin: 6px 0 20px 6px; font-size: 14px; color: var(--gris); }
+  .carte { display: block; padding: 20px; border-radius: 30px; margin-bottom: 14px; }
+  .ligne-haut { display: flex; justify-content: space-between; gap: 12px; font-size: 13px; color: var(--gris); }
+  .ligne-haut b { font-weight: 600; color: var(--gris-fonce); }
+  .important { margin-top: 14px; padding: 12px 14px 12px 12px; border-radius: 22px; background: rgba(255,255,255,.55); display: flex; align-items: center; gap: 14px; }
+  .important .jour-date { flex: none; width: 54px; height: 58px; border-radius: 16px; background: #fff; display: grid; place-content: center; text-align: center; box-shadow: 0 4px 12px rgba(21,24,33,.08); }
+  .important .jour-date small { font-size: 11px; font-weight: 650; text-transform: uppercase; letter-spacing: .04em; }
+  .important .jour-date strong { font-size: 24px; font-weight: 700; line-height: 1; }
+  .important .textes { flex: 1; min-width: 0; }
+  .important .etiquette { font-size: 11px; font-weight: 650; color: #B4561E; text-transform: uppercase; letter-spacing: .03em; }
+  .important b { display: block; font-size: 16px; font-weight: 650; margin-top: 2px; }
+  .important .lieu { display: block; margin-top: 2px; font-size: 13px; color: var(--gris); }
+  .reseaux { display: inline-flex; padding: 3px; border-radius: 16px; background: rgba(21,24,33,.07); }
+  .reseaux button { border: 0; background: none; font: inherit; font-size: 13px; font-weight: 600; color: var(--gris); min-height: 36px; padding: 0 14px; border-radius: 15px; cursor: pointer; transition: background .2s, color .2s; }
+  .reseaux button[aria-pressed="true"] { background: #fff; color: var(--encre); box-shadow: 0 2px 6px rgba(21,24,33,.1); }
+  .bouton { flex: none; min-height: 46px; padding: 0 22px; border-radius: 23px; background: var(--vert); color: #fff; display: grid; place-items: center;
+            font-weight: 650; font-size: 15px; border: 0; cursor: pointer; box-shadow: inset 0 1px 1px rgba(255,255,255,.5), 0 8px 18px rgba(10,112,105,.3); }
+  .voile { position: fixed; inset: 0; z-index: 10; background: rgba(21,24,33,.35); display: flex; align-items: flex-end; justify-content: center; }
+  .feuille { width: 100%; max-width: 560px; border-radius: 30px 30px 0 0; padding: 24px 20px calc(24px + env(safe-area-inset-bottom));
+             background: rgba(240,249,246,.86); -webkit-backdrop-filter: blur(24px) saturate(180%); backdrop-filter: blur(24px) saturate(180%); box-shadow: var(--relief); }
+  .feuille h2 { margin: 0 0 6px; font-size: 24px; font-weight: 700; letter-spacing: -.02em; }
+  .feuille .intro { margin: 0 0 18px; color: var(--gris); font-size: 15px; line-height: 1.4; }
+  .feuille .bouton { width: 100%; margin-bottom: 10px; }
+  .feuille .secondaire { width: 100%; min-height: 46px; border-radius: 23px; border: 0; background: rgba(255,255,255,.7); font-size: 15px; font-weight: 600; color: var(--encre); cursor: pointer; }
+  .flou { animation: flou .32s ease-out; }
+  @keyframes flou { from { opacity: 0; filter: blur(8px); } }
+
+  /* Espace Nuit de l'IA */
+  .onglets{display:flex;padding:4px;border-radius:26px;margin:0 0 14px}
+  .onglets button{flex:1;min-height:46px;border:0;border-radius:23px;background:none;font:650 15px Figtree,Arial,sans-serif;color:var(--gris-fonce);cursor:pointer}
+  .onglets button[aria-pressed=true]{background:#fff;color:var(--vert);box-shadow:0 2px 8px rgba(21,24,33,.1)}
+  button:focus-visible,input:focus-visible{outline:3px solid var(--vert);outline-offset:2px}
+  .jx{font-size:92px;font-weight:700;letter-spacing:-.055em;line-height:.95;font-variant-numeric:tabular-nums}
+  .jx+p{margin:6px 0 0;color:var(--gris-fonce);font-size:15px}
+  .reseaux.plein{display:flex;margin-top:12px}.reseaux.plein button{flex:1;padding:0 4px;min-height:40px}
+  .reste{display:flex;align-items:baseline;gap:9px;margin:18px 0 12px}.reste strong{font-size:44px;font-weight:700;letter-spacing:-.03em;line-height:1}.reste span{font-size:16px;color:var(--gris-fonce);line-height:1.25}
+  .bande{display:flex;gap:3px;height:20px}.bande i{border-radius:6px;min-width:6px}
+  .etats{list-style:none;margin:12px 0 0;padding:0}.etats li{display:grid;grid-template-columns:12px 44px 1fr;gap:10px;align-items:center;padding:8px 0;font-size:15px}
+  .etats li+li{border-top:1px solid rgba(21,24,33,.07)}.etats i{width:12px;height:12px;border-radius:4px}.etats b{font-size:20px;font-weight:700;text-align:right;font-variant-numeric:tabular-nums}
+  .suite{margin-top:12px;padding:12px 14px;border-radius:20px;background:rgba(255,255,255,.55);font-size:14px;line-height:1.4;color:var(--gris-fonce)}.suite b{color:var(--encre)}
+  .tete-liste{display:flex;align-items:center;gap:16px}.tete-liste svg{flex:none}.tete-liste strong{display:block;font-size:21px;font-weight:700;letter-spacing:-.015em}.tete-liste span{font-size:14px;color:var(--gris-fonce)}
+  .quand{margin:18px 0 2px;font-size:14px;font-weight:650;color:var(--vert)}
+  .tache{display:grid;grid-template-columns:28px 1fr auto;gap:12px;align-items:center;width:100%;min-height:52px;padding:8px 0;border:0;border-bottom:1px solid rgba(21,24,33,.07);background:none;text-align:left;font:500 16px/1.3 Figtree,Arial,sans-serif;color:var(--encre);cursor:pointer}
+  .tache:last-child{border-bottom:0}
+  .tache small{display:block;font-size:13px;color:var(--gris);margin-top:1px}.tache time{font-size:13px;font-weight:600;color:var(--gris-fonce);white-space:nowrap}
+  .tache.presse time{background:#FFD9A0;color:#5B3200;padding:4px 10px;border-radius:12px}
+  .rondcoche{width:28px;height:28px;border-radius:50%;border:2px solid #7FA39D;display:grid;place-items:center;transition:background .2s,transform .4s cubic-bezier(.3,1.7,.5,1)}
+  .rondcoche svg{opacity:0}.tache[aria-checked=true] .rondcoche{background:var(--vert);border-color:var(--vert)}.tache[aria-checked=true] .rondcoche svg{opacity:1}
+  .tache[aria-checked=true] .nom{color:var(--gris);text-decoration:line-through;text-decoration-color:rgba(21,24,33,.3)}.tache[aria-checked=true].presse time{background:none;color:var(--gris);padding:0}
+  .demo{padding:14px 18px;border-radius:24px;border:1.5px dashed #7FA39D;margin-bottom:14px;font-size:14px;color:var(--gris-fonce)}
+  .demo input{width:100%;height:32px;accent-color:var(--vert);margin:6px 0 0;display:block}
+  .direct strong{display:block;font-size:26px;font-weight:700;letter-spacing:-.02em;line-height:1.15;margin-top:8px}.direct p{margin:6px 0 0;font-size:15px;line-height:1.4;color:var(--gris-fonce)}
+  .avance{height:10px;border-radius:5px;background:rgba(21,24,33,.09);margin:16px 0 8px;overflow:hidden}.avance i{display:block;height:100%;border-radius:5px;background:var(--vert)}
+  .apres{display:flex;justify-content:space-between;gap:12px;font-size:14px;color:var(--gris-fonce)}.apres b{color:var(--encre)}
+  .retard{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:14px}.retard .g{display:flex;gap:8px}
+  .retard button{min-height:44px;padding:0 16px;border:0;border-radius:22px;background:#fff;font:650 14px Figtree,Arial,sans-serif;color:var(--encre);cursor:pointer}.retard span{font-size:14px;color:var(--gris-fonce)}
+  .filtres{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0 8px}.filtres button{min-height:40px;padding:0 14px;border:0;border-radius:20px;background:rgba(255,255,255,.6);font:600 14px Figtree,Arial,sans-serif;color:var(--gris-fonce);cursor:pointer}.filtres button[aria-pressed=true]{background:var(--vert);color:#fff}
+  .fil{list-style:none;margin:0;padding:0}.fil li{display:grid;grid-template-columns:54px 14px 1fr;gap:10px;padding:10px 0;position:relative}
+  .fil time{font-weight:650;font-size:15px;font-variant-numeric:tabular-nums}.fil .pt{width:14px;height:14px;border-radius:50%;border:2px solid #7FA39D;background:var(--fond);margin-top:4px;z-index:1}
+  .fil li:not(:last-child)::after{content:'';position:absolute;left:70px;top:26px;bottom:-14px;width:2px;background:rgba(10,112,105,.22)}
+  .fil b{display:block;font-size:16px;font-weight:600;line-height:1.3}.fil small{display:block;font-size:13px;color:var(--gris);margin-top:2px}
+  .fil .fait{opacity:.55}.fil .fait .pt{background:var(--vert);border-color:var(--vert)}.fil .la .pt{background:#E8A33A;border-color:#E8A33A;box-shadow:0 0 0 5px rgba(232,163,58,.25)}.fil .la b{font-weight:700}
+  .bas { font-size: 13px; color: var(--gris-fonce); line-height: 1.45; margin: 4px 8px 14px; }
+  .tache[aria-busy="true"] { opacity: .55; }
+  .ajouter { width: 100%; margin-top: 16px; }
+  .bouton:disabled { opacity: .55; cursor: default; }
+  .message { margin: 0 0 14px; padding: 12px 16px; border-radius: 20px; background: #FBE3DF; color: #8A2323; font-size: 14px; line-height: 1.4; }
+  #f-ajout h2 { margin-bottom: 18px; }
+  .champ { display: block; margin-bottom: 14px; font-size: 14px; font-weight: 600; color: var(--gris-fonce); }
+  .champ input, .champ select { display: block; width: 100%; min-height: 48px; margin-top: 6px; padding: 0 16px; border: 1px solid rgba(21,24,33,.18); border-radius: 18px; background: #fff; color: var(--encre); font: 500 16px Figtree, Arial, sans-serif; }
+  .voile { overscroll-behavior: contain; } .feuille { max-height: 92vh; overflow: auto; }
+  @media (prefers-reduced-motion: reduce) { .flou { animation: none; } .rondcoche { transition: none; } }
+</style>
+</head>
+<body>
+<div class="taches" aria-hidden="true"></div>
+<main>
+  <h1>Nuit de l'IA</h1>
+  <div class="date">Jeudi 1er avril 2027, 18 h 30 à 23 h 30</div>
+  <p class="message" id="message" role="alert" hidden></p>
+  <div id="contenu" hidden>
+    <div class="onglets verre" role="group" aria-label="Moment"><button type="button" id="o-prepa">Préparation</button><button type="button" id="o-soir">Le soir même</button></div>
+
+    <div id="prepa">
+      <section class="carte verre"><div class="jx" id="jx"></div><p>avant l'ouverture des portes, pour 500 participants</p><div id="urgent"></div></section>
+      <section class="carte verre">
+        <div class="ligne-haut"><b>Où on en est</b></div>
+        <div class="reseaux plein" role="group" aria-label="Chantier" id="choix"></div>
+        <div id="chantier"></div>
+      </section>
+      <section class="carte verre">
+        <div class="tete-liste"><svg width="64" height="64" viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="26" fill="none" stroke="rgba(21,24,33,.1)" stroke-width="8"/><circle id="anneau" cx="32" cy="32" r="26" fill="none" stroke="#0A7069" stroke-width="8" stroke-linecap="round" transform="rotate(-90 32 32)" stroke-dasharray="0 164"/></svg><div><strong id="compte"></strong><span id="suivante"></span></div></div>
+        <div id="liste"></div>
+        <button type="button" class="bouton ajouter" id="ajouter">Ajouter une tâche</button>
+      </section>
+    </div>
+
+    <div id="soir" hidden>
+      <div class="demo" id="repetition"><label for="heure">Répétition : fais avancer la soirée. Il est <b id="hh"></b>. Le 1er avril, la page suivra l'heure toute seule.</label><input type="range" id="heure" min="840" max="1500" value="1190"></div>
+      <section class="carte verre direct" id="direct"></section>
+      <section class="carte verre"><div class="ligne-haut"><b>Le déroulé</b><span id="nb"></span></div><div class="filtres" id="filtres" role="group" aria-label="Rôle"></div><ol class="fil" id="fil"></ol></section>
+      <p class="bas">Les étapes et les heures se modifient dans le tableau «&nbsp;Nuit de l'IA – Checklist et déroulé (appli)&nbsp;» du Drive.</p>
+    </div>
+  </div>
+</main>
+
+<div id="f-code" class="voile" hidden><form class="feuille" role="dialog" aria-modal="true" aria-labelledby="t-code">
+  <h2 id="t-code">Code responsable</h2>
+  <p class="intro">Le même que pour le Planning. Il est demandé une seule fois tant que l'appli reste ouverte.</p>
+  <label class="champ">Code<input id="code" type="password" inputmode="numeric" autocomplete="off" required></label>
+  <button class="bouton" type="submit">Valider</button><button class="secondaire" type="button" data-fermer>Annuler</button>
+</form></div>
+<div id="f-ajout" class="voile" hidden><form class="feuille" role="dialog" aria-modal="true" aria-labelledby="t-ajout">
+  <h2 id="t-ajout">Ajouter une tâche</h2>
+  <label class="champ">Tâche<input id="a-tache" maxlength="120" required autocomplete="off" placeholder="Réserver la sono"></label>
+  <label class="champ">Pôle<select id="a-pole"></select></label>
+  <label class="champ">Date limite (facultatif)<input id="a-date" type="date"></label>
+  <button class="bouton" type="submit" id="a-valider">Ajouter</button><button class="secondaire" type="button" data-fermer>Annuler</button>
+</form></div>
+
+<script>
+// Données : Apps Script « NovIA Planning », fichier Nuit.gs. Totaux par statut seulement, jamais de nom.
+const URL_API = 'https://script.google.com/macros/s/AKfycbxvk1QKBorFkdrSgwAZeI6Jh5fc8RQ0FTMzqqUEOYwR3-uaRHlUiflC8tF6qeG8_oZv/exec';
+const JOUR_J = new Date(2027, 3, 1);
+const $ = id => document.getElementById(id);
+const echapper = t => String(t ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const pret = () => { if (parent !== window) parent.postMessage({ novia: 'pret' }, '*'); }; // retire le lion de l'appli
+const minuit = d => new Date(d.getFullYear(), d.getMonth(), d.getDate());
+const joursAvant = d => Math.round((d - minuit(new Date())) / 864e5);
+const dateIso = s => { const [a, m, j] = s.split('-').map(Number); return new Date(a, m - 1, j); };
+
+let donnees = null;
+
+/* ---------- Échanges avec le script ---------- */
+
+function recevoir(d) {
+  if (d.erreur) throw new Error(d.erreur);
+  donnees = d;
+  try { localStorage.setItem('nuit', JSON.stringify(d)); } catch (e) { /* stockage indisponible */ }
+  afficher();
+}
+function montrerErreur(texte) {
+  $('message').textContent = texte;
+  $('message').hidden = !texte;
+  if (texte) $('message').scrollIntoView({ block: 'center' });
+}
+async function lire() {
+  try {
+    const r = await fetch(URL_API + '?format=nuit', { cache: 'no-store' });
+    if (!r.ok) throw new Error('le script a répondu ' + r.status);
+    const d = await r.json();
+    if (!enAttente) recevoir(d); // une modification en cours renverra des données plus récentes
+  } catch (e) {
+    console.error(e);
+    montrerErreur('Impossible de charger les dernières données : ' + e.message + (donnees ? ' Voici la dernière version gardée.' : ''));
+  }
+  pret();
+}
+
+// Le code est gardé en mémoire tant que la page est ouverte, jamais enregistré sur l'appareil
+let code = '';
+function demanderCode() {
+  if (code) return Promise.resolve(code);
+  return new Promise(ok => {
+    $('code').value = '';
+    ouvrir('f-code', 'code', valide => { code = valide ? $('code').value.trim() : ''; ok(code); });
+  });
+}
+
+let enAttente = 0;
+let file = Promise.resolve(); // une modification à la fois, dans l'ordre
+async function envoyer(action) {
+  const c = await demanderCode();
+  if (!c) return false;
+  montrerErreur('');
+  enAttente++;
+  const envoi = file.then(async () => {
+    // Texte simple : le navigateur envoie la requête directement à Apps Script. Le code est dans le corps, jamais dans l'adresse.
+    const r = await fetch(URL_API, { method: 'POST', body: JSON.stringify({ ...action, code: c }) });
+    if (!r.ok) throw new Error('Le script a répondu ' + r.status);
+    const d = await r.json();
+    if (d.erreur) throw new Error(d.erreur);
+    return d;
+  });
+  file = envoi.catch(() => {});
+  try {
+    const d = await envoi;
+    enAttente--;
+    if (!enAttente) recevoir(d);
+    return true;
+  } catch (e) {
+    enAttente--;
+    if (/code|essais/i.test(e.message)) code = '';
+    montrerErreur('Pas enregistré. ' + e.message);
+    return false;
+  }
+}
+
+/* ---------- Fenêtres du bas ---------- */
+
+let finir = null, avant = null;
+function ouvrir(id, champ, fin) {
+  avant = document.activeElement;
+  finir = valide => { finir = null; $(id).hidden = true; avant?.focus(); fin(valide); };
+  $(id).hidden = false;
+  $(champ).focus();
+}
+document.querySelectorAll('.voile').forEach(v => {
+  v.addEventListener('click', e => { if (e.target === v || e.target.closest('[data-fermer]')) finir(false); });
+  v.querySelector('form').addEventListener('submit', e => { e.preventDefault(); finir(true); });
+});
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && finir) finir(false); });
+
+/* ---------- Préparation ---------- */
+
+const COULEURS = { confirme: '#064B46', discussion: '#0A7069', attente: '#6DB5AB', afaire: '#E8A33A', refus: '#AEB4BC', autre: '#D5DADF' };
+const CHANTIERS = [
+  { cle: 'salles', nom: 'Salles', titre: (reste, total) => `salles encore possibles<br>sur ${total} repérées`, e: 'e' },
+  { cle: 'intervenants', nom: 'Intervenants', titre: (reste, total) => `pistes encore possibles<br>sur ${total}, pour 2 mini-conférences`, e: '' },
+  { cle: 'partenaires', nom: 'Partenaires', titre: (reste, total) => `entreprises encore possibles<br>sur ${total} repérées`, e: 'e' },
+];
+let chantier = 0;
+
+function afficherChantier() {
+  const c = CHANTIERS[chantier], t = donnees.totaux[c.cle];
+  const total = Object.values(t).reduce((a, b) => a + b, 0);
+  const lignes = [
+    ['confirme', `confirmé${c.e}${t.confirme > 1 ? 's' : ''}`], ['discussion', c.e ? 'avec lesquelles on discute' : 'avec lesquels on discute'],
+    ['attente', `contacté${c.e}s, on attend leur réponse`], ['afaire', 'à contacter'], ['refus', 'refus'], ['autre', 'sans statut dans le tableau'],
+  ].filter(([k]) => t[k] || !['confirme', 'autre'].includes(k));
+  $('chantier').innerHTML = `<div class="reste"><strong>${total - t.refus}</strong><span>${c.titre(total - t.refus, total)}</span></div>
+    <div class="bande" aria-hidden="true">${lignes.filter(([k]) => t[k]).map(([k]) => `<i style="flex:${t[k]};background:${COULEURS[k]}"></i>`).join('')}</div>
+    <ul class="etats">${lignes.map(([k, texte]) => `<li><i style="background:${COULEURS[k]}"></i><b>${t[k]}</b><span>${texte}</span></li>`).join('')}</ul>`;
+  $('choix').innerHTML = CHANTIERS.map((x, i) => `<button type="button" data-i="${i}" aria-pressed="${i === chantier}">${x.nom}</button>`).join('');
+}
+$('choix').addEventListener('click', e => {
+  const b = e.target.closest('button');
+  if (!b) return;
+  chantier = Number(b.dataset.i);
+  afficherChantier();
+  $('choix').children[chantier].focus();
+  $('chantier').classList.remove('flou'); void $('chantier').offsetWidth; $('chantier').classList.add('flou');
+});
+
+function afficherPrepa() {
+  const j = joursAvant(JOUR_J);
+  $('jx').textContent = j > 0 ? 'J-' + j : j === 0 ? 'Jour J' : 'Passée';
+  // Tâches par date limite, les tâches sans date à la fin
+  const taches = donnees.checklist.map((t, i) => ({ ...t, i })).sort((a, b) => (a.date || '9').localeCompare(b.date || '9') || a.i - b.i);
+  const aFaire = taches.filter(t => !t.fait), faites = taches.length - aFaire.length;
+
+  const u = aFaire[0];
+  $('urgent').innerHTML = u && u.date ? `<div class="important"><div class="jour-date"><small>${echapper(dateIso(u.date).toLocaleDateString('fr-FR', { month: 'short' }))}</small><strong>${dateIso(u.date).getDate()}</strong></div>
+    <div class="textes"><div class="etiquette">${joursAvant(dateIso(u.date)) < 0 ? 'En retard' : 'Le plus urgent'}</div><b>${echapper(u.tache)}</b><span class="lieu">${echapper(u.pole)}</span></div></div>` : '';
+
+  $('compte').textContent = `${faites} ${faites > 1 ? 'choses faites' : 'chose faite'} sur ${taches.length}`;
+  $('suivante').textContent = u ? 'À suivre : ' + u.tache.charAt(0).toLowerCase() + u.tache.slice(1) : 'Tout est prêt';
+  $('anneau').setAttribute('stroke-dasharray', (taches.length ? faites / taches.length * 163.4 : 0) + ' 164');
+
+  let mois = null;
+  $('liste').innerHTML = taches.map(t => {
+    const d = t.date ? dateIso(t.date) : null;
+    const titre = d ? 'En ' + d.toLocaleDateString('fr-FR', { month: 'long' }) : 'Sans date';
+    const entete = titre === mois ? '' : `<div class="quand">${titre}</div>`;
+    mois = titre;
+    const presse = d && !t.fait && joursAvant(d) <= 14;
+    return `${entete}<button type="button" role="checkbox" class="tache${presse ? ' presse' : ''}" aria-checked="${t.fait}" data-id="${echapper(t.id)}"><span class="rondcoche"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span><span><span class="nom">${echapper(t.tache)}</span><small>${echapper(t.pole)}</small></span><time>${d ? d.toLocaleDateString('fr-FR', { day: 'numeric', month: 'short' }) : ''}</time></button>`;
+  }).join('');
+}
+$('liste').addEventListener('click', async e => {
+  const b = e.target.closest('.tache');
+  if (!b || b.getAttribute('aria-busy') === 'true') return;
+  const id = b.dataset.id, fait = b.getAttribute('aria-checked') !== 'true';
+  if (!await demanderCode()) return;
+  b.setAttribute('aria-checked', fait);
+  b.setAttribute('aria-busy', 'true');
+  const ok = await envoyer({ action: 'cocher', id, fait });
+  b.removeAttribute('aria-busy');
+  if (!ok) b.setAttribute('aria-checked', !fait);
+});
+$('ajouter').addEventListener('click', () => {
+  $('a-pole').innerHTML = donnees.poles.map(p => `<option>${echapper(p)}</option>`).join('');
+  ouvrir('f-ajout', 'a-tache', async valide => {
+    if (!valide) return;
+    $('ajouter').disabled = true;
+    $('ajouter').textContent = 'Ajout en cours…';
+    const ok = await envoyer({ action: 'ajouter', tache: $('a-tache').value, pole: $('a-pole').value, date: $('a-date').value });
+    $('ajouter').disabled = false;
+    $('ajouter').textContent = 'Ajouter une tâche';
+    if (ok) { $('a-tache').value = ''; $('a-date').value = ''; } // sinon le texte reste, pour réessayer
+  });
+});
+
+/* ---------- Le soir même ---------- */
+
+const ROLES = ['Tous', 'Accueil', 'Exposants', 'Intervenants', 'Technique'];
+let role = 'Tous';
+let retardsEssai = {}; // retards de la répétition, jamais envoyés
+const hm = m => Math.floor(m % 1440 / 60) + ' h ' + String(m % 60).padStart(2, '0');
+// Minutes depuis minuit le 1er avril (après minuit : 1440 et plus)
+const minutesSoiree = () => Math.floor((Date.now() - JOUR_J) / 60000);
+const enRepetition = () => minutesSoiree() < 0;
+
+function afficherSoir() {
+  const repetition = enRepetition();
+  $('repetition').hidden = !repetition;
+  const m = repetition ? Number($('heure').value) : minutesSoiree();
+  $('hh').textContent = hm(Math.max(m, 0));
+  let precedent = 0, decalage = 0;
+  const etapes = donnees.deroule.map((x, i) => {
+    const [h, min] = x.heure.split(':').map(Number);
+    let base = h * 60 + min;
+    if (base < precedent) base += 1440;
+    precedent = base;
+    const debut = base + decalage;
+    decalage += repetition ? (retardsEssai[i] || 0) : x.retard;
+    return { ...x, i, debut };
+  });
+  let k = -1;
+  etapes.forEach((x, i) => { if (x.debut <= m) k = i; });
+  const ici = etapes[k], suite = etapes[k + 1];
+  $('direct').innerHTML = !ici
+    ? `<div class="ligne-haut"><b>Pas encore commencé</b></div><strong>${echapper(suite.etape)}</strong><p>Première étape à ${hm(suite.debut)}. ${echapper(suite.qui)}</p>`
+    : `<div class="ligne-haut"><b>En ce moment</b><span>depuis ${hm(ici.debut)}</span></div><strong>${echapper(ici.etape)}</strong><p>${echapper(ici.qui)}</p>
+      ${suite ? `<div class="avance"><i style="width:${Math.min(100, (m - ici.debut) / (suite.debut - ici.debut) * 100)}%"></i></div>
+      <div class="apres"><span>Ensuite : <b>${echapper(suite.etape)}</b></span><span style="white-space:nowrap">dans ${suite.debut - m} min</span></div>
+      <div class="retard"><span>${decalage ? decalage + ' min de retard' : 'À l’heure'}</span><span class="g">${decalage ? '<button type="button" data-retard="0">Annuler</button>' : ''}<button type="button" data-retard="5" data-etape="${k}">+5 min</button></span></div>` : '<div class="apres" style="margin-top:14px"><b>Dernière étape</b></div>'}`;
+  const visibles = etapes.filter(x => role === 'Tous' || x.roles.split(',').some(r => r.trim() === role));
+  $('nb').textContent = visibles.length + (visibles.length > 1 ? ' étapes' : ' étape');
+  $('fil').innerHTML = visibles.map(x => `<li class="${x.i < k ? 'fait' : x.i === k ? 'la' : ''}"><time>${hm(x.debut)}</time><span class="pt"></span><span><b>${echapper(x.etape)}</b><small>${echapper(x.qui)}</small></span></li>`).join('');
+  $('filtres').innerHTML = ROLES.map(r => `<button type="button" data-role="${r}" aria-pressed="${r === role}">${r}</button>`).join('');
+}
+$('heure').addEventListener('input', afficherSoir);
+$('filtres').addEventListener('click', e => {
+  const b = e.target.closest('button');
+  if (!b) return;
+  role = b.dataset.role;
+  afficherSoir();
+  $('filtres').querySelector('[aria-pressed="true"]').focus();
+});
+$('direct').addEventListener('click', async e => {
+  const b = e.target.closest('[data-retard]');
+  if (!b) return;
+  const minutes = Number(b.dataset.retard), etape = Number(b.dataset.etape);
+  if (enRepetition()) {
+    if (minutes) retardsEssai[etape] = (retardsEssai[etape] || 0) + minutes; else retardsEssai = {};
+    afficherSoir();
+    return;
+  }
+  if (!await demanderCode()) return;
+  $('direct').querySelectorAll('button').forEach(x => x.disabled = true);
+  if (!await envoyer({ action: 'retard', minutes, etape })) afficherSoir();
+});
+
+/* ---------- Affichage ---------- */
+
+function afficher() {
+  $('contenu').hidden = false;
+  afficherChantier();
+  afficherPrepa();
+  afficherSoir();
+}
+function vue(soir) {
+  $('prepa').hidden = soir;
+  $('soir').hidden = !soir;
+  $('o-prepa').setAttribute('aria-pressed', !soir);
+  $('o-soir').setAttribute('aria-pressed', soir);
+}
+$('o-prepa').addEventListener('click', () => { vue(false); scrollTo(0, 0); });
+$('o-soir').addEventListener('click', () => { vue(true); scrollTo(0, 0); });
+vue(joursAvant(JOUR_J) === 0); // le 1er avril, la page s'ouvre sur la soirée
+
+try {
+  const garde = JSON.parse(localStorage.getItem('nuit'));
+  if (garde) { donnees = garde; afficher(); pret(); }
+} catch (e) { console.error(e); donnees = null; $('contenu').hidden = true; } // version gardée illisible : on attend le script
+lire();
+// Pendant la soirée : l'heure avance et les retards annoncés par les autres arrivent
+setInterval(() => { if (donnees && !enRepetition() && !document.hidden && !$('soir').hidden) { afficherSoir(); lire(); } }, 60000);
+// L'appli garde la page en mémoire : on relit les données quand on y revient après plus de 5 min
+let lu = Date.now();
+new IntersectionObserver(([x]) => { if (x.isIntersecting && Date.now() - lu > 3e5) { lu = Date.now(); lire(); } }).observe($('o-prepa'));
+</script>
+</body>
+</html>
