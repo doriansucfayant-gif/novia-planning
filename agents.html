@@ -854,7 +854,7 @@ function habille(){const k=CLEF();DECO=Object.assign(FETES[k],{k});if(FET.g)vide
 function fetes(s,dt){if(FET.an)FET.an(s);const p=FET.p;if(!p)return;p.L.forEach((q,i)=>{q.y-=p.vy*q.k*dt;if(q.y<-12)q.y=520;if(q.y>521)q.y=-10;p.P[i*3]=q.x+Math.sin(s*.7*q.k+q.a)*24;p.P[i*3+1]=q.y;p.P[i*3+2]=q.z+Math.cos(s*.5*q.k+q.a)*18});p.o.geometry.attributes.position.needsUpdate=true}
 /* ================= portraits, pour reconnaître chacun dans la liste ================= */
 const STY=document.createElement('style');document.head.append(STY);
-function portraits(){const s1=new T.Scene(),c1=new T.PerspectiveCamera(25,1,10,900),x=document.createElement('canvas');x.width=x.height=168;s1.add(new T.HemisphereLight('#fff','#b9c9c6',.95));const l=new T.DirectionalLight('#fff',.75);l.position.set(120,220,260);s1.add(l);s1.background=new T.Color();const r=R.getPixelRatio();R.setPixelRatio(1);R.setSize(168,168,false);let css='';
+function portraits(){tousVus();const s1=new T.Scene(),c1=new T.PerspectiveCamera(25,1,10,900),x=document.createElement('canvas');x.width=x.height=168;s1.add(new T.HemisphereLight('#fff','#b9c9c6',.95));const l=new T.DirectionalLight('#fff',.75);l.position.set(120,220,260);s1.add(l);s1.background=new T.Color();const r=R.getPixelRatio();R.setPixelRatio(1);R.setSize(168,168,false);let css='';
  Object.keys(PER).forEach(a=>{const g=PER[a],p=g.position.clone(),q=g.rotation.y,v=g.visible,par=g.parent,u=g.userData;g.position.set(0,0,0);g.rotation.y=0;g.visible=true;u.short.visible=false;s1.add(g);const b=new T.Box3().setFromObject(u.te),y=Math.min(b.max.y,58+u.yb*2.3+34);c1.position.set(46,88,300);c1.lookAt(0,Math.max(66,(48+y)/2),0);s1.background.set(A[a].c).lerp(WHB,.72);R.render(s1,c1);const k=x.getContext('2d');k.drawImage(R.domElement,0,0,168,168);css+=`.po-${a}{background-image:url(${x.toDataURL('image/png')})}`;par.add(g);g.position.copy(p);g.rotation.y=q;g.visible=v});STY.textContent=css;R.setPixelRatio(r);W0=0}
 const WHB=new T.Color('#fff');
 
@@ -1237,7 +1237,11 @@ let W0,H0,der=0;function taille(){if(innerWidth!==W0||innerHeight!==H0){const p=
 let nb=0,cum=0,haut=9,saute=0,debut=0;
 function regleFin(n){cran=n;R.setPixelRatio(FIN[n]);R.shadowMap.autoUpdate=n>3;W0=0}
 function allege(d,ms){if(!debut)debut=ms;if(ms-debut<2500||d>.25||document.hidden){nb=cum=0;return}cum+=d;if(++nb<(cum>1.4?14:70))return;const m=cum/nb;nb=cum=0;if(m>.027&&cran>0){haut=cran-1;regleFin(cran-1)}else if(m<.0185&&cran<Math.min(haut,FIN.length-1)&&FIN[cran+1]>FIN[cran])regleFin(cran+1)}
-let img=0;function boucle(ms){requestAnimationFrame(boucle);if(window.__stop)return;img++;if(!cran&&img%2)return;if(cran<4&&img%(cran?3:6)<(cran?1:2))R.shadowMap.needsUpdate=true;if(cran)allege(ms/1000-der,ms);const s=ms/1000,dt=Math.min(.05,Math.max(0,s-der));der=s;taille();pas(dt,s);R.render(sc,cam)}
+/* ce qui ferait moins d'un pixel n'est pas dessiné, et les tout petits détails n'ont pas d'ombre : un quart des objets en moins vu de loin */
+const vt=new T.Vector3();function menus(){const f=innerHeight/2/Math.tan(cam.fov*Math.PI/360);sc.traverse(q=>{if(!q.isMesh||q.isInstancedMesh)return;if(!q.geometry.boundingSphere)q.geometry.computeBoundingSphere();const r=q.geometry.boundingSphere.radius*q.matrixWorld.getMaxScaleOnAxis();if(r<4&&r>.2&&!q.userData.mob)q.castShadow=false;
+ q.layers.mask=r>.01&&r<6&&r*f/vt.setFromMatrixPosition(q.matrixWorld).distanceTo(cam.position)<1.1?0:1})}
+const tousVus=()=>sc.traverse(q=>{if(q.isMesh)q.layers.mask=1});
+let img=0;function boucle(ms){requestAnimationFrame(boucle);if(window.__stop)return;img++;if(!cran&&img%2)return;if(cran<4&&img%(cran?3:6)<(cran?1:2))R.shadowMap.needsUpdate=true;if(cran)allege(ms/1000-der,ms);const s=ms/1000,dt=Math.min(.05,Math.max(0,s-der));der=s;taille();pas(dt,s);if(img%12===1)menus();R.render(sc,cam)}
 /* ================= l'éditeur : tout se change ici, sans toucher au code ================= */
 function creer(a){PER[a]=perso(a);sc.add(PER[a]);vehicule(a);PER[a].userData.neuf=1}
 function detruit(a){if(!PER[a])return;sc.remove(PER[a],VEH[a].g);delete PER[a];delete VEH[a]}
@@ -1297,7 +1301,7 @@ lumiere();decor('archipel');taille();boutons();panneau(1);portraits();$('deco').
 $('direct').hidden=!PEUT;$('direct').onclick=()=>{direct(!DIR.on);releve()};document.body.classList.toggle('direct',DIR.on);$('direct').setAttribute('aria-pressed',DIR.on);
 if(PEUT){if(parent!==window)parent.postMessage({novia:'pret'},'*');releve();setInterval(releve,60000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)releve()});addEventListener('resize',()=>{if(Date.now()-DIR.maj>6e4)releve()})}
 if(document.fonts)Promise.all(['700','800'].map(w=>document.fonts.load(w+' 40px Montserrat','Aé'))).then(()=>{trophees();habille();S.ball.marque()}).catch(()=>{});
-window.__t={DIR,recoit,direct,set(x,sp=0){t=x;joue=sp>0;if(sp)vit=sp;ID.forEach(a=>{PER[a].userData.act=null;PER[a].userData.neuf=1});affecte(1)},step(n,dt,s0,muet){for(let i=0;i<n;i++)pas(dt,s0+i*dt);if(muet)return;taille();R.render(sc,cam)},rendu(){R.render(sc,cam)},choisir,decor,T_,phase,get S(){return S},get t(){return t},PER,cam,ctl,info:()=>R.info.render,etat,vers,SIM,habille,REG,G_:()=>G,regle,MET};
+window.__t={menus,DIR,recoit,direct,set(x,sp=0){t=x;joue=sp>0;if(sp)vit=sp;ID.forEach(a=>{PER[a].userData.act=null;PER[a].userData.neuf=1});affecte(1)},step(n,dt,s0,muet){for(let i=0;i<n;i++)pas(dt,s0+i*dt);if(muet)return;taille();R.render(sc,cam)},rendu(){R.render(sc,cam)},choisir,decor,T_,phase,get S(){return S},get t(){return t},PER,cam,ctl,info:()=>R.info.render,etat,vers,SIM,habille,REG,G_:()=>G,regle,MET};
 }
 </script>
 </body>
