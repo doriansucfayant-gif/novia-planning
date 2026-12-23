@@ -1,47 +1,47 @@
 Applications Memory Usage (in Kilobytes):
-Uptime: 107981 Realtime: 107981
+Uptime: 98171 Realtime: 98171
 
-** MEMINFO in pid 3835 [fr.novia.app] **
+** MEMINFO in pid 2607 [fr.novia.app] **
                    Pss  Private  Private  SwapPss      Rss     Heap     Heap     Heap
                  Total    Dirty    Clean    Dirty    Total     Size    Alloc     Free
                 ------   ------   ------   ------   ------   ------   ------   ------
-  Native Heap    29963    29952        4       26    31060    52212    34905    13419
-  Dalvik Heap      870      820       28       86     1772     4858     2429     2429
- Dalvik Other      782      748        8        3     1020                           
-        Stack      808      808        0        0      816                           
+  Native Heap    53697    53684        0    17176    54736    78100    61543    12865
+  Dalvik Heap     2331     2268       28      127     3220     5261     2647     2614
+ Dalvik Other      688      672        0       86      936                           
+        Stack      564      564        0      300      568                           
        Ashmem        9        0        0        0      540                           
-    Other dev        8        4        4        0      320                           
-     .so mmap     1905      260       76        2    34364                           
-    .jar mmap     1772        0      312        0    34540                           
-    .apk mmap    10144        0    10072        0    11288                           
-    .ttf mmap      138        0       28        0      504                           
-    .dex mmap        6        0        0        0      696                           
-    .oat mmap       20        0        0        0     1636                           
-    .art mmap     7637     5772     1340       63    22204                           
-   Other mmap      382        8      296        0     1992                           
-      Unknown      468      464        0        0      844                           
-        TOTAL    55092    38836    12168      180   143596    57070    37334    15848
+    Other dev        7        0        4        0      316                           
+     .so mmap     1946      120       68      143    33724                           
+    .jar mmap     1600        0        0        0    35148                           
+    .apk mmap    10146        0        8        0    31436                           
+    .ttf mmap      177        0        0        0      508                           
+    .dex mmap        6        0        0        0      688                           
+    .oat mmap       18        0        0        0     1564                           
+    .art mmap     3735     3064      148     2801    18140                           
+   Other mmap      368        8      184        0     1968                           
+      Unknown      192      188        0      272      572                           
+        TOTAL    96389    60568      440    20905   184064    83361    64190    15479
  
  App Summary
                        Pss(KB)                        Rss(KB)
                         ------                         ------
-           Java Heap:     7932                          23976
-         Native Heap:    29952                          31060
-                Code:    10748                          83076
-               Stack:      808                            816
+           Java Heap:     5480                          21360
+         Native Heap:    53684                          54736
+                Code:      196                         103108
+               Stack:      564                            568
             Graphics:        0                              0
-       Private Other:     1564
-              System:     4088
-             Unknown:                                    4668
+       Private Other:     1084
+              System:    35381
+             Unknown:                                    4292
  
-           TOTAL PSS:    55092            TOTAL RSS:   143596       TOTAL SWAP PSS:      180
+           TOTAL PSS:    96389            TOTAL RSS:   184064       TOTAL SWAP PSS:    20905
  
  Objects
                Views:       11         ViewRootImpl:        1
-         AppContexts:        7           Activities:        1
+         AppContexts:        9           Activities:        1
               Assets:       19        AssetManagers:        0
-       Local Binders:       11        Proxy Binders:       36
-       Parcel memory:        5         Parcel count:       23
+       Local Binders:       12        Proxy Binders:       37
+       Parcel memory:        6         Parcel count:       25
     Death Recipients:        0             WebViews:        0
  
  SQL
