@@ -1,10 +1,12 @@
-12-23 12:38:47.600   962   962 I AndroidRuntime: VM exiting with result code 0, cleanup skipped.
-12-23 12:38:57.177  2425  2425 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
-12-23 12:38:57.254  2425  2425 I AndroidRuntime: Using default boot image
-12-23 12:38:57.254  2425  2425 I AndroidRuntime: Leaving lock profiling enabled
-12-23 12:38:57.489  2425  2425 D AndroidRuntime: Calling main entry com.android.commands.appwidget.AppWidget
-12-23 12:38:57.796  2425  2425 D AndroidRuntime: Shutting down VM
-12-23 12:38:59.767   519   548 D AppWidgetServiceImpl: Provider info from ComponentInfo{fr.novia.app/fr.novia.app.Archipel} won't be persisted.
-12-23 12:39:00.876   519  2239 I AppWidgetServiceImpl: Bound widget 2 to provider ProviderId{user:0, app:10192, cmp:ComponentInfo{fr.novia.app/fr.novia.app.Archipel}}
-12-23 12:39:07.012   519   539 I AppWidgetServiceImpl: Widget update scheduled on unlock AppWidgetId{2:Host{HostId{user:0, app:10192, hostId:1, pkg:fr.novia.app}}:Provider{ProviderId{user:0, app:10192, cmp:ComponentInfo{fr.novia.app/fr.novia.app.Archipel}}}}
-12-23 12:39:07.421   519  2234 I AppWidgetServiceImpl: Widget update received AppWidgetId{2:Host{HostId{user:0, app:10192, hostId:1, pkg:fr.novia.app}}:Provider{ProviderId{user:0, app:10192, cmp:ComponentInfo{fr.novia.app/fr.novia.app.Archipel}}}}
+12-23 14:49:25.279   973   973 I AndroidRuntime: VM exiting with result code 0, cleanup skipped.
+12-23 14:49:42.540  3061  3061 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-23 14:49:42.555  3061  3061 I AndroidRuntime: Using default boot image
+12-23 14:49:42.555  3061  3061 I AndroidRuntime: Leaving lock profiling enabled
+12-23 14:49:42.872  3061  3061 D AndroidRuntime: Calling main entry com.android.commands.appwidget.AppWidget
+12-23 14:49:42.877  3061  3061 D AndroidRuntime: Shutting down VM
+12-23 14:49:42.886  3061  3126 I AndroidRuntime: NOTE: attach of thread 'binder:3061_1' failed
+12-23 14:49:42.903   524   552 D AppWidgetServiceImpl: Provider info from ComponentInfo{fr.novia.app/fr.novia.app.Archipel} won't be persisted.
+12-23 14:49:43.690   524   552 D AppWidgetServiceImpl: Provider info from ComponentInfo{fr.novia.app/fr.novia.app.Archipel} won't be persisted.
+12-23 14:49:46.225   524  2255 I AppWidgetServiceImpl: Bound widget 2 to provider ProviderId{user:0, app:10192, cmp:ComponentInfo{fr.novia.app/fr.novia.app.Archipel}}
+12-23 14:49:48.695   524   543 I AppWidgetServiceImpl: Widget update scheduled on unlock AppWidgetId{2:Host{HostId{user:0, app:10192, hostId:1, pkg:fr.novia.app}}:Provider{ProviderId{user:0, app:10192, cmp:ComponentInfo{fr.novia.app/fr.novia.app.Archipel}}}}
+12-23 14:49:49.777   524   539 I AppWidgetServiceImpl: Widget update received AppWidgetId{2:Host{HostId{user:0, app:10192, hostId:1, pkg:fr.novia.app}}:Provider{ProviderId{user:0, app:10192, cmp:ComponentInfo{fr.novia.app/fr.novia.app.Archipel}}}}
