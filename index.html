@@ -764,7 +764,11 @@ const debutOuverture = Date.now();
 window.addEventListener('load', () => setTimeout(() => {
   document.getElementById('ouverture').classList.add('fini');
   document.querySelector('.colonne').classList.add('revele'); // les cartes se révèlent quand le lion s'efface
-  // Puis les parties se chargent en arrière-plan, l'une après l'autre : elles s'ouvrent ensuite sans attendre
+  precharger();
+}, Math.max(0, 800 - (Date.now() - debutOuverture))));
+
+// Les parties se chargent en arrière-plan, l'une après l'autre : elles s'ouvrent ensuite sans attendre
+function precharger() {
   const aPrecharger = ['planning', 'veille', 'reunions', 'statscom', 'prospection', 'nuit'].filter(k => !frames[k]);
   (function suivante() {
     const key = aPrecharger.shift();
@@ -772,7 +776,7 @@ window.addEventListener('load', () => setTimeout(() => {
     if (!frames[key]) creerPartie(key, startQuery[key]);
     setTimeout(suivante, 1500);
   })();
-}, Math.max(0, 800 - (Date.now() - debutOuverture))));
+}
 
 // Date, compte à rebours de la Nuit de l'IA (1er avril 2027 ; la carte disparaît après la soirée) et cartes de l'accueil
 let accueilLe = 0;
@@ -788,9 +792,21 @@ function actualiserAccueil() {
   chargerAccueil('accueilRadar', URL_RADAR_ACCUEIL, afficherHot, 'hot-corps');
 }
 actualiserAccueil();
-// L'appli installée reste ouverte en arrière-plan : au retour après 5 minutes, on relit tout (sinon elle montre la veille)
+// L'appli installée reste ouverte en arrière-plan. Au retour après 5 minutes, l'accueil se relit ; après 1 heure,
+// les parties cachées se rechargent aussi. Celle qui est à l'écran (saisie en cours) ne se recharge que le lendemain.
+let cacheeLe = 0;
 document.addEventListener('visibilitychange', () => {
-  if (!document.hidden && Date.now() - accueilLe > 5 * 60000) actualiserAccueil();
+  if (document.hidden) { cacheeLe = Date.now(); return; }
+  if (Date.now() - accueilLe > 5 * 60000) actualiserAccueil();
+  if (!cacheeLe || Date.now() - cacheeLe < 3600e3) return;
+  const lendemain = new Date(cacheeLe).toDateString() !== new Date().toDateString();
+  Object.keys(frames).filter(k => frames[k].hidden || lendemain).forEach(k => {
+    if (frames[k].nextElementSibling?.classList.contains('attente')) frames[k].nextElementSibling.remove();
+    frames[k].remove();
+    delete frames[k];
+  });
+  route();
+  precharger();
 });
 </script>
 </body>
