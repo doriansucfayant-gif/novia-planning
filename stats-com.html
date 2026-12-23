@@ -41,26 +41,38 @@
   .onglet { flex: 1; background: transparent; box-shadow: none; backdrop-filter: none; -webkit-backdrop-filter: none; color: var(--gris-fonce); font-size: 15px; font-weight: 500; }
   .onglet[aria-selected="true"] { background: rgba(255,255,255,.75); color: var(--vert); font-weight: 650; box-shadow: inset 0 1px 1px #fff, 0 6px 16px rgba(10,112,105,.18); }
 
-  /* La phrase : le seul grand élément de la page. Elle change quand on touche une semaine. */
-  .phrase { padding: 0 6px; min-height: 178px; }
-  .phrase .quand { color: var(--gris-fonce); font-size: 14px; margin: 0 0 6px; }
-  .phrase .grand { font-size: clamp(27px, 7.4vw, 42px); font-weight: 700; letter-spacing: -.025em; line-height: 1.12; margin: 0 0 10px; text-wrap: balance; }
-  .phrase .suite { font-size: 16px; color: var(--gris-fonce); margin: 0 0 6px; max-width: 56ch; }
-  .phrase a { color: var(--vert); font-weight: 600; display: inline-block; padding: 4px 0; }
+  /* Le tableau de bord : une seule vitre, les vues en très grand, les autres chiffres dessous */
+  .bilan { border-radius: 30px; background: var(--verre); box-shadow: var(--relief); padding: 14px 0 0; overflow: hidden; }
+  .semaine { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 0 12px; }
+  .semaine p { margin: 0; text-align: center; font-weight: 600; line-height: 1.3; }
+  .semaine small { display: block; font-size: 13px; font-weight: 500; color: var(--gris-fonce); }
+  .semaine button { width: 44px; padding: 0; font-size: 20px; flex: none; }
+  .semaine button:disabled { opacity: .3; cursor: default; }
+  .chiffre b { display: block; font-weight: 700; letter-spacing: -.03em; line-height: 1; font-variant-numeric: tabular-nums; }
+  .chiffre span { display: block; font-weight: 600; margin-top: 6px; }
+  .chiffre small { display: block; font-size: 13px; color: var(--gris-fonce); margin-top: 2px; }
+  .chiffre em { font-style: normal; font-weight: 700; color: var(--vert); }
+  .chiffre em.baisse { color: #A33A2A; }
+  .vues { padding: 18px 20px 0; display: grid; grid-template-columns: auto 1fr; align-items: end; gap: 4px 16px; }
+  .vues b { font-size: clamp(60px, 18vw, 104px); letter-spacing: -.05em; }
+  .vues span { font-size: 18px; margin: 0; }
+  .vues div { padding-bottom: 6px; }
+  .autres { display: grid; grid-template-columns: 1fr 1fr; border-top: 1px solid rgba(21,24,33,.12); }
+  .autres .chiffre { padding: 18px 12px 18px 20px; border-bottom: 1px solid rgba(21,24,33,.12); margin-bottom: -1px; }
+  .autres .chiffre:nth-child(odd) { border-right: 1px solid rgba(21,24,33,.12); }
+  .autres .chiffre:last-child:nth-child(odd) { grid-column: 1 / -1; border-right: 0; }
+  .autres b { font-size: 38px; }
 
-  /* La frise : une barre par semaine, un point par publication */
-  .frise { display: flex; align-items: flex-end; overflow-x: auto; margin: 14px -14px 0; padding: 26px 20px 8px; scrollbar-width: thin; }
-  .sem { flex: 0 0 30px; padding: 0; min-height: 0; border-radius: 0; background: none; box-shadow: none; backdrop-filter: none; -webkit-backdrop-filter: none;
-         display: grid; grid-template-rows: 170px 34px 18px; justify-items: center; }
-  .sem .colonne { align-self: end; width: 16px; border-radius: 5px 5px 0 0; background: rgba(10,112,105,.32); position: relative; }
+  /* Une barre par semaine : la toucher change tous les chiffres */
+  .frise { display: flex; align-items: flex-end; overflow-x: auto; padding: 14px 14px 10px; scrollbar-width: none; }
+  .frise::-webkit-scrollbar { display: none; }
+  .sem { flex: 0 0 26px; padding: 0; min-height: 0; border-radius: 0; background: none; box-shadow: none; backdrop-filter: none; -webkit-backdrop-filter: none;
+         display: grid; grid-template-rows: 84px 20px; justify-items: center; }
+  .sem .colonne { align-self: end; width: 18px; border-radius: 4px 4px 0 0; background: rgba(10,112,105,.28); }
   .sem:hover .colonne { background: rgba(10,112,105,.55); }
   .sem[aria-pressed="true"] .colonne { background: var(--vert); }
-  .sem .haut { position: absolute; bottom: 100%; left: 50%; transform: translateX(-50%); font-size: 12px; font-weight: 650; color: var(--encre); padding-bottom: 3px; white-space: nowrap; }
-  .sem .points { border-top: 1px solid rgba(21,24,33,.28); width: 100%; padding: 6px 6px 0; display: flex; flex-wrap: wrap; gap: 3px; justify-content: center; align-content: flex-start; }
-  .sem .points i { width: 7px; height: 7px; border-radius: 50%; background: var(--encre); }
-  .sem .mois { font-size: 12px; font-weight: 500; color: var(--gris-fonce); white-space: nowrap; }
-  .cle { color: var(--gris-fonce); font-size: 13px; margin: 4px 6px 34px; }
-  .cle i { display: inline-block; width: 7px; height: 7px; border-radius: 50%; background: var(--encre); margin-right: 3px; }
+  .sem .mois { font-size: 12px; font-weight: 500; color: var(--gris-fonce); white-space: nowrap; align-self: end; }
+  #contenu section:first-child { margin-bottom: 32px; }
   button:focus-visible, summary:focus-visible, a:focus-visible { outline: 2px solid var(--vert); outline-offset: 2px; }
 
   h2 { font-size: 21px; font-weight: 700; letter-spacing: -.01em; margin: 0 6px 10px; }
@@ -75,26 +87,31 @@
   details[open] > summary::after { content: '−'; }
   .conseils p { margin: 0; padding: 0 18px 16px; color: var(--gris-fonce); }
 
-  /* Publications : longueur du trait = vues */
-  .moyennes { margin: 0 6px 12px; color: var(--gris-fonce); }
-  .moyennes:empty { display: none; }
+  /* Moyennes par type : trois grands chiffres, qui servent aussi de filtre */
+  .types { display: flex; gap: 8px; margin: 0 0 8px; }
   .types:empty { display: none; }
-  .types { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 6px 14px; }
-  .types button { font-weight: 500; padding: 0 14px; }
-  .types button[aria-pressed="true"] { background: var(--encre); color: #fff; }
+  .types button { flex: 1; border-radius: 22px; padding: 14px 6px 12px; text-align: left; padding-left: 14px; }
+  .types b { display: block; font-size: 25px; font-weight: 700; letter-spacing: -.03em; line-height: 1.1; font-variant-numeric: tabular-nums; }
+  .types span { font-weight: 500; color: var(--gris-fonce); }
+  .types button[aria-pressed="true"] { background: var(--vert); color: #fff; }
+  .types button[aria-pressed="true"] span { color: #fff; }
+  .note { margin: 0 6px 12px; font-size: 13px; color: var(--gris-fonce); }
   .posts { list-style: none; margin: 0; padding: 0 6px; }
-  .posts a { display: grid; grid-template-columns: 1fr auto; gap: 2px 12px; padding: 9px 0; color: inherit; text-decoration: none; }
+  .posts li + li { border-top: 1px solid rgba(21,24,33,.12); }
+  .posts a { display: grid; grid-template-columns: 1fr auto; gap: 2px 14px; align-items: baseline; padding: 13px 0; color: inherit; text-decoration: none; }
   .posts b { font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .posts strong { font-variant-numeric: tabular-nums; }
-  .posts small { display: block; color: var(--gris-fonce); font-size: 13px; font-weight: 400; }
-  .posts .trait { grid-column: 1 / -1; height: 5px; border-radius: 0 3px 3px 0; background: var(--vert); min-width: 3px; }
+  .posts b small { font-size: 14px; font-weight: 400; color: var(--gris-fonce); }
+  .posts strong { font-size: 25px; letter-spacing: -.03em; line-height: 1; font-variant-numeric: tabular-nums; }
+  .posts strong small { font-size: 13px; font-weight: 500; letter-spacing: 0; color: var(--gris-fonce); }
+  .posts .detail { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 2px 16px; font-size: 14px; color: var(--gris-fonce); }
+  .posts .detail i { font-style: normal; font-weight: 700; color: var(--encre); font-variant-numeric: tabular-nums; }
   .plus { margin: 10px 6px 0; }
 
-  .jours summary { padding: 12px 6px; font-size: 17px; border-top: 1px solid rgba(21,24,33,.14); }
-  table { width: 100%; border-collapse: collapse; font-size: 14px; }
+  table { width: 100%; border-collapse: collapse; font-size: 16px; }
   th, td { text-align: right; padding: 8px 6px; border-bottom: 1px solid rgba(21,24,33,.08); font-variant-numeric: tabular-nums; }
-  th:first-child, td:first-child { text-align: left; }
-  th { color: var(--gris-fonce); font-weight: 600; font-size: 13px; }
+  th:first-child, td:first-child { text-align: left; white-space: nowrap; }
+  th { color: var(--gris-fonce); font-weight: 600; font-size: 13px; vertical-align: bottom; line-height: 1.2; }
+  td:nth-child(2) { font-weight: 700; }
 
   .message { background: var(--verre); box-shadow: var(--relief); border-radius: 26px; padding: 20px; font-weight: 500; }
   .message.erreur { color: #9A2B2B; margin-bottom: 18px; }
@@ -132,7 +149,6 @@ function nb(texte) {
   return (texte === '' || texte === undefined || Number.isNaN(n)) ? null : n;
 }
 const nombre = n => n === null ? 'inconnu' : n.toLocaleString('fr-FR').replace(/\u202f/g, '\u00a0');
-const pluriel = (n, mot) => nombre(n) + '\u00a0' + mot + (Math.abs(n) > 1 ? 's' : '');
 // « 03/12/2026 - 10/12/2026 » → date du début, pour trier et pour l'axe des graphiques
 function debutSemaine(semaine) {
   const m = String(semaine).match(/(\d{2})\/(\d{2})\/(\d{4})/);
@@ -169,9 +185,13 @@ const MOTS = [[/Content interactions?/gi, 'interactions'], [/Overall followers/g
 const enFrancais = texte => { const t = MOTS.reduce((t, [de, vers]) => t.replace(de, vers), String(texte ?? '')); return t.charAt(0).toUpperCase() + t.slice(1); };
 
 const RESEAUX = {
-  instagram: { semaines: 'instagram', jours: 'quotidien', publications: 'publications', nb: 'Nb publications', aime: 'Likes', mot: 'publication',
+  instagram: { semaines: 'instagram', jours: 'quotidien', publications: 'publications',
+    chiffres: [['Portée', 'comptes touchés'], ['Interactions', 'interactions'], ['Abonnés', 'abonnés'], ['Nb publications', 'publications']],
+    details: [['Likes', "j'aime"], ['Commentaires', 'commentaires'], ['Partages', 'partages'], ['Enregistrements', 'enregistrements']],
     nom: p => p['Type'], colonnes: ['Vues', 'Portée', 'Interactions', 'Abonnés'] },
-  tiktok: { semaines: 'tiktok', jours: 'tiktokQuotidien', publications: 'tiktokPublications', nb: 'Nb vidéos', aime: "J'aime", mot: 'vidéo',
+  tiktok: { semaines: 'tiktok', jours: 'tiktokQuotidien', publications: 'tiktokPublications',
+    chiffres: [["J'aime", "j'aime"], ['Commentaires', 'commentaires'], ['Partages', 'partages'], ['Nb vidéos', 'vidéos'], ['Abonnés', 'abonnés']],
+    details: [["J'aime", "j'aime"], ['Commentaires', 'commentaires'], ['Partages', 'partages']],
     nom: p => p['Description'], colonnes: ['Vues', "J'aime", 'Commentaires', 'Abonnés'] },
 };
 const jourMois = d => d.toLocaleDateString('fr-FR', { day: 'numeric', month: 'long' });
@@ -196,57 +216,51 @@ function afficherReseau(cle, d) {
   const max = Math.max(1, ...semaines.map(s => nb(s['Vues']) || 0));
 
   zone.innerHTML = `
-    <div class="phrase" aria-live="polite"></div>
-    <div class="frise" role="group" aria-label="Vues par semaine">${semaines.map((s, i) => {
-      const vues = nb(s['Vues']), nbPosts = nb(s[r.nb]) || 0;
-      const nouveauMois = !i || s.debut.getMonth() !== semaines[i - 1].debut.getMonth();
-      return `<button type="button" class="sem" data-i="${i}" aria-pressed="false" aria-label="Semaine du ${jourMois(s.debut)} : ${nombre(vues)} vues, ${pluriel(nbPosts, r.mot)}">
-        <span class="colonne" style="height:${Math.max(2, Math.round((vues || 0) / max * 150))}px">${vues === max ? `<span class="haut">${nombre(vues)}</span>` : ''}</span>
-        <span class="points">${'<i></i>'.repeat(nbPosts)}</span>
-        <span class="mois">${nouveauMois ? s.debut.toLocaleDateString('fr-FR', { month: 'short' }).slice(0, 4) : ''}</span></button>`;
-    }).join('')}</div>
-    <p class="cle">Barre : vues de la semaine. <i></i>: une ${r.mot}. Touche une semaine pour la lire.</p>
-    ${cle === 'instagram' ? conseils(d) : ''}
-    <section><h2>Ce qui a été le plus vu</h2><p class="moyennes"></p><div class="types"></div><ul class="posts"></ul><button type="button" class="plus"></button></section>
-    ${tableauJours(d[r.jours] || [], r.colonnes)}`;
+    <section class="bilan"><div class="semaine">
+        <button type="button" class="avant" aria-label="Semaine d'avant">‹</button><p aria-live="polite"></p><button type="button" class="apres" aria-label="Semaine d'après">›</button></div>
+      <div class="chiffre vues"></div>
+      <div class="frise" role="group" aria-label="Vues par semaine">${semaines.map((s, i) => `<button type="button" class="sem" aria-label="Semaine du ${jourMois(s.debut)} : ${nombre(nb(s['Vues']))} vues">
+        <span class="colonne" style="height:${Math.max(2, Math.round((nb(s['Vues']) || 0) / max * 80))}px"></span>
+        <span class="mois">${!i || s.debut.getMonth() !== semaines[i - 1].debut.getMonth() ? s.debut.toLocaleDateString('fr-FR', { month: 'short' }).slice(0, 4) : ''}</span></button>`).join('')}</div>
+      <div class="autres"></div></section>
+    ${tableauJours(d[r.jours] || [], r.colonnes)}
+    <section><h2>Publications les plus vues</h2><div class="types"></div><p class="note"></p><ul class="posts"></ul><button type="button" class="plus"></button></section>
+    ${cle === 'instagram' ? conseils(d) : ''}`;
 
-  const boutons = [...zone.querySelectorAll('.sem')];
+  const barres = [...zone.querySelectorAll('.sem')], reculer = zone.querySelector('.avant'), avancer = zone.querySelector('.apres');
+  let ici = semaines.length - 1;
   const choisir = i => {
-    boutons.forEach((b, k) => b.setAttribute('aria-pressed', k === i));
-    zone.querySelector('.phrase').innerHTML = phrase(semaines[i], semaines[i - 1], posts, r);
+    ici = i;
+    const s = semaines[i], fin = new Date(s.debut.getFullYear(), s.debut.getMonth(), s.debut.getDate() + 6);
+    const enCours = Date.now() < new Date(fin).setHours(18);
+    const avant = enCours ? null : semaines[i - 1];
+    barres.forEach((b, k) => b.setAttribute('aria-pressed', k === i));
+    reculer.disabled = i === 0;
+    avancer.disabled = i === semaines.length - 1;
+    zone.querySelector('.semaine p').innerHTML = `Du ${s.debut.getMonth() === fin.getMonth() ? s.debut.getDate() : jourMois(s.debut)} au ${jourMois(fin)}<small>${enCours ? 'Semaine en cours' : fin.getFullYear()}</small>`;
+    zone.querySelector('.vues').innerHTML = `<b>${nombreCourt(nb(s['Vues']))}</b><div><span>vues</span>${ecart(s, avant, 'Vues')}</div>`;
+    zone.querySelector('.autres').innerHTML = r.chiffres.map(([k, nom]) => `<div class="chiffre"><b>${nombreCourt(nb(s[k]))}</b><span>${nom}</span>${ecart(s, avant, k)}</div>`).join('');
   };
-  boutons.forEach((b, i) => b.addEventListener('click', () => choisir(i)));
-  choisir(semaines.length - 1);
+  barres.forEach((b, i) => b.addEventListener('click', () => choisir(i)));
+  reculer.addEventListener('click', () => choisir(ici - 1));
+  avancer.addEventListener('click', () => choisir(ici + 1));
+  choisir(ici);
   aLaFin(zone);
   listePosts(zone, posts.filter(p => p.vues !== null).sort((a, b) => b.vues - a.vues), r);
+}
+const nombreCourt = n => n === null ? '–' : nombre(n);
+// « −85 %, 3 914 la semaine d'avant » ; pour les petits nombres et les abonnés, l'écart est donné tel quel
+function ecart(s, avant, cle) {
+  const n = nb(s[cle]), a = avant ? nb(avant[cle]) : null;
+  if (n === null) return '<small>pas relevé</small>';
+  if (a === null) return '';
+  const net = cle === 'Abonnés' || a < 20, e = net ? n - a : Math.round((n - a) / a * 100);
+  if (e === 0) return `<small>comme la semaine d'avant</small>`;
+  return `<small><em class="${e < 0 ? 'baisse' : ''}">${e < 0 ? '−' : '+'}${nombre(Math.abs(e))}${net ? '' : '\u00a0%'}</em> (${nombre(a)} avant)</small>`;
 }
 // La frise s'ouvre sur les semaines récentes (impossible tant que l'onglet est caché)
 const aLaFin = zone => { const f = zone.querySelector('.frise'); if (f) f.scrollLeft = f.scrollWidth; };
 
-function phrase(s, avant, posts, r) {
-  const vues = nb(s['Vues']), nbPosts = nb(s[r.nb]) || 0, fin = new Date(s.debut.getFullYear(), s.debut.getMonth(), s.debut.getDate() + 6);
-  const enCours = Date.now() < new Date(fin).setHours(18);
-  let compare = '';
-  if (avant && !enCours && vues !== null && nb(avant['Vues'])) {
-    const p = Math.round((vues - nb(avant['Vues'])) / nb(avant['Vues']) * 100);
-    const fois = vues / nb(avant['Vues']);
-    compare = (fois >= 2 ? fois.toLocaleString('fr-FR', { maximumFractionDigits: 1 }) + ' fois plus que' : p === 0 ? 'Autant que' : Math.abs(p) + ' % de ' + (p > 0 ? 'plus' : 'moins') + ' que') + ` la semaine d'avant (${nombre(nb(avant['Vues']))} vues, ${pluriel(nb(avant[r.nb]) || 0, r.mot)}).`;
-  }
-  const nouveaux = nb(s['Nouveaux abonnés']);
-  const faits = [
-    nb(s['Portée']) !== null && pluriel(nb(s['Portée']), 'compte') + ' touché' + (nb(s['Portée']) > 1 ? 's' : ''),
-    nb(s['Interactions']) !== null && pluriel(nb(s['Interactions']), 'interaction'),
-    nb(s["J'aime"]) !== null && nombre(nb(s["J'aime"])) + " j'aime",
-    nb(s['Abonnés']) !== null && pluriel(nb(s['Abonnés']), 'abonné') + (nouveaux ? ` (${nouveaux > 0 ? '+' : '−'}${Math.abs(nouveaux)})` : ''),
-  ].filter(Boolean).join(', ');
-  const dimanche = new Date(fin).setHours(23, 59, 59);
-  const publies = posts.filter(p => p.date && p.date >= s.debut && p.date <= dimanche).sort((a, b) => a.date - b.date);
-  return `<p class="quand">Du ${s.debut.getMonth() === fin.getMonth() ? s.debut.getDate() : jourMois(s.debut)} au ${jourMois(fin)} ${fin.getFullYear()}${enCours ? ', semaine en cours' : ''}</p>
-    <p class="grand">${vues === null ? 'Vues inconnues' : pluriel(vues, 'vue')}, ${nbPosts ? 'avec ' + pluriel(nbPosts, r.mot) : 'sans aucune ' + r.mot}</p>
-    ${compare ? `<p class="suite">${compare}</p>` : ''}
-    ${faits ? `<p class="suite">${faits}.</p>` : ''}
-    ${publies.length ? `<p class="suite">${publies.map(p => `<a href="${lien(p)}" target="_blank" rel="noopener">${echapper(court(r.nom(p)))}, ${p.vues === null ? 'vues inconnues' : pluriel(p.vues, 'vue')}</a>`).join('<br>')}</p>` : ''}`;
-}
 const court = t => { const s = String(t ?? '').replace(/\s*#.*$/s, '').trim(); return s.length > 60 ? s.slice(0, 57) + '…' : s; };
 const lien = p => /^https:\/\/(www\.)?(instagram|tiktok)\.com\//.test(p['Lien']) ? echapper(p['Lien']) : '#';
 
@@ -265,32 +279,30 @@ function listePosts(zone, posts, r) {
   if (r === RESEAUX.instagram) posts.forEach(p => (types[p['Type']] = types[p['Type']] || []).push(p.vues));
   const filtres = zone.querySelector('.types'), liste = zone.querySelector('.posts'), plus = zone.querySelector('.plus');
   let type = '', tout = false;
-  const noms = Object.keys(types);
-  const moyenne = t => nombre(Math.round(types[t].reduce((a, b) => a + b, 0) / types[t].length));
-  if (noms.length) {
-    zone.querySelector('.moyennes').textContent = 'En moyenne : ' + noms.map(t => `${moyenne(t)} vues pour un ${t.toLowerCase()}`).join(', ') + '.';
-    filtres.innerHTML = ['', ...noms].map(t => `<button type="button" data-t="${echapper(t)}">${t ? echapper(t) + 's' : 'Tout'}</button>`).join('');
-  }
+  filtres.innerHTML = Object.keys(types).map(t => `<button type="button" data-t="${echapper(t)}">
+    <b>${nombre(Math.round(types[t].reduce((a, b) => a + b, 0) / types[t].length))}</b><span>par ${echapper(t.toLowerCase())}</span></button>`).join('');
+  zone.querySelector('.note').textContent = filtres.innerHTML ? 'Vues en moyenne. Touche un type pour ne voir que lui.' : '';
   const dessiner = () => {
     filtres.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', b.dataset.t === type));
     const choix = posts.filter(p => !type || p['Type'] === type);
     liste.innerHTML = choix.slice(0, tout ? undefined : 5).map(p => `<li><a href="${lien(p)}" target="_blank" rel="noopener">
-      <b>${echapper(court(r.nom(p)))} <small>${jourMois(p.date)}${nb(p[r.aime]) !== null ? ', ' + nombre(nb(p[r.aime])) + " j'aime" : ''}</small></b><strong>${nombre(p.vues)}</strong>
-      <span class="trait" style="width:${p.vues / posts[0].vues * 100}%"></span></a></li>`).join('') || '<li>Rien à classer pour le moment.</li>';
+      <b>${echapper(court(r.nom(p)))} <small>${jourMois(p.date)}</small></b><strong>${nombre(p.vues)} <small>vues</small></strong>
+      <span class="detail">${r.details.filter(([k]) => nb(p[k]) !== null).map(([k, nom]) => `<span><i>${nombre(nb(p[k]))}</i> ${nom}</span>`).join('')}</span></a></li>`).join('') || '<li>Rien à classer pour le moment.</li>';
     plus.hidden = tout || choix.length <= 5;
     plus.textContent = 'Voir les ' + choix.length;
   };
-  filtres.addEventListener('click', e => { const b = e.target.closest('button'); if (b) { type = b.dataset.t; tout = false; dessiner(); } });
+  filtres.addEventListener('click', e => { const b = e.target.closest('button'); if (b) { type = type === b.dataset.t ? '' : b.dataset.t; tout = false; dessiner(); } });
   plus.addEventListener('click', () => { tout = true; dessiner(); });
   dessiner();
 }
 
 function tableauJours(jours, colonnes) {
-  const lignes = jours.slice().sort((a, b) => dateFr(b['Jour']) - dateFr(a['Jour'])).slice(0, 30);
+  const lignes = jours.slice().sort((a, b) => dateFr(b['Jour']) - dateFr(a['Jour'])).slice(0, 7);
   if (!lignes.length) return '';
-  const noms = { 'Portée': 'Comptes touchés' };
-  return `<details class="jours"><summary>Jour par jour</summary><table><thead><tr><th>Jour</th>${colonnes.map(c => `<th>${noms[c] || c}</th>`).join('')}</tr></thead>
-    <tbody>${lignes.map(l => `<tr><td>${jourMois(dateFr(l['Jour']))}</td>${colonnes.map(c => `<td>${nb(l[c]) === null ? '?' : nombre(nb(l[c]))}</td>`).join('')}</tr>`).join('')}</tbody></table></details>`;
+  const noms = { 'Portée': 'Comptes touchés', 'Commentaires': 'Comm.' };
+  const jour = t => dateFr(t).toLocaleDateString('fr-FR', { weekday: 'short', day: 'numeric' });
+  return `<section><h2>Les derniers jours</h2><table><thead><tr><th>Jour</th>${colonnes.map(c => `<th>${noms[c] || c}</th>`).join('')}</tr></thead>
+    <tbody>${lignes.map(l => `<tr><td>${jour(l['Jour'])}</td>${colonnes.map(c => `<td>${nombreCourt(nb(l[c]))}</td>`).join('')}</tr>`).join('')}</tbody></table></section>`;
 }
 
 // Onglets Instagram / TikTok (gardé dans l'adresse : stats-com.html#tiktok)
