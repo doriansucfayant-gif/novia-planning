@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@android:id/background"
+    android:layout_width="match_parent" android:layout_height="match_parent"
+    android:background="@drawable/fond" android:clipToOutline="true">
+
+    <ImageView android:id="@+id/film"
+        android:layout_width="match_parent" android:layout_height="match_parent"
+        android:scaleType="centerCrop" android:src="@drawable/rien_jour"
+        android:contentDescription="L'archipel NovIA, ouvrir l'appli" />
+
+    <TextView android:id="@+id/etat"
+        android:layout_width="wrap_content" android:layout_height="wrap_content"
+        android:layout_gravity="bottom|start" android:layout_margin="10dp"
+        android:paddingHorizontal="11dp" android:paddingVertical="5dp"
+        android:background="@drawable/pastille" android:textColor="#FFFFFF"
+        android:textSize="13sp" android:fontFamily="sans-serif-medium"
+        android:maxLines="1" android:ellipsize="end" android:visibility="gone" />
+</FrameLayout>
