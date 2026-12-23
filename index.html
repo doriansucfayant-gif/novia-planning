@@ -550,8 +550,6 @@ const URL_STATS = 'https://script.google.com/macros/s/AKfycbzl-TbGEO8e4L8liWsb3s
 const URL_RADAR_ACCUEIL = APPS.veille.url + '?format=accueil';
 const URL_PLANNING_ACCUEIL = APPS.planning.url + '?format=accueil';
 
-document.getElementById('date-du-jour').textContent =
-  new Date().toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' }).replace(/^./, c => c.toUpperCase());
 
 function echapper(texte) {
   return String(texte ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -707,6 +705,8 @@ function afficherVote() {
     <span class="bouton">Voter</span>`;
 }
 
+const sansPoint = t => t.trim().replace(/[.\s]+$/, '').toLowerCase(); // « Titre. » et « Titre » : même phrase
+
 function afficherHot(d) {
   voteEnCours = d.vote || null;
   afficherVote();
@@ -724,7 +724,7 @@ function afficherHot(d) {
     <a href="#veille">
       <span class="hot-titre">${echapper(h.titre)}</span>
       <span class="hot-source"><span class="jauge" role="img" aria-label="Importance ${h.importance} sur 100">${[1, 2, 3, 4, 5].map(i => `<i class="${i <= barres ? 'plein' : ''}"></i>`).join('')}</span>${echapper(h.source)}${autres > 0 ? ' et ' + autres + (autres > 1 ? ' autres médias' : ' autre média') : ''}</span>
-      ${h.resume && h.resume.trim() !== h.titre.trim() ? `<p class="hot-resume">${echapper(h.resume)}</p>` : ''}
+      ${h.resume && sansPoint(h.resume) !== sansPoint(h.titre) ? `<p class="hot-resume">${echapper(h.resume)}</p>` : ''}
     </a>`;
 }
 
@@ -774,14 +774,24 @@ window.addEventListener('load', () => setTimeout(() => {
   })();
 }, Math.max(0, 800 - (Date.now() - debutOuverture))));
 
-// Compte à rebours de la Nuit de l'IA (1er avril 2027) ; la carte disparaît après la soirée
-const joursNuit = Math.round((new Date(2027, 3, 1) - new Date().setHours(0, 0, 0, 0)) / 864e5);
-document.getElementById('nuit-jours').textContent = joursNuit > 0 ? 'J-' + joursNuit : 'Jour J';
-document.getElementById('raccourci-nuit').hidden = joursNuit < -1;
-
-chargerAccueil('accueilPlanning', URL_PLANNING_ACCUEIL, afficherJour, 'jour-corps');
-chargerAccueil('accueilStats', URL_STATS, afficherPost, 'post-corps');
-chargerAccueil('accueilRadar', URL_RADAR_ACCUEIL, afficherHot, 'hot-corps');
+// Date, compte à rebours de la Nuit de l'IA (1er avril 2027 ; la carte disparaît après la soirée) et cartes de l'accueil
+let accueilLe = 0;
+function actualiserAccueil() {
+  accueilLe = Date.now();
+  document.getElementById('date-du-jour').textContent =
+    new Date().toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' }).replace(/^./, c => c.toUpperCase());
+  const joursNuit = Math.round((new Date(2027, 3, 1) - new Date().setHours(0, 0, 0, 0)) / 864e5);
+  document.getElementById('nuit-jours').textContent = joursNuit > 0 ? 'J-' + joursNuit : 'Jour J';
+  document.getElementById('raccourci-nuit').hidden = joursNuit < -1;
+  chargerAccueil('accueilPlanning', URL_PLANNING_ACCUEIL, afficherJour, 'jour-corps');
+  chargerAccueil('accueilStats', URL_STATS, afficherPost, 'post-corps');
+  chargerAccueil('accueilRadar', URL_RADAR_ACCUEIL, afficherHot, 'hot-corps');
+}
+actualiserAccueil();
+// L'appli installée reste ouverte en arrière-plan : au retour après 5 minutes, on relit tout (sinon elle montre la veille)
+document.addEventListener('visibilitychange', () => {
+  if (!document.hidden && Date.now() - accueilLe > 5 * 60000) actualiserAccueil();
+});
 </script>
 </body>
 </html>
