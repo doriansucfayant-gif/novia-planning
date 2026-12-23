@@ -6,10 +6,15 @@
     <application android:label="NovIA" android:icon="@mipmap/icone" android:allowBackup="false"
         android:theme="@android:style/Theme.Material.Light.NoActionBar">
 
+        <!-- Avec .well-known/assetlinks.json sur le site : plus de barre d'adresse -->
+        <meta-data android:name="asset_statements" android:resource="@string/site" />
+
         <!-- L'appli ouvre le site : tout ce qui change en ligne change ici aussi -->
         <activity android:name="com.google.androidbrowserhelper.trusted.LauncherActivity" android:exported="true">
             <meta-data android:name="android.support.customtabs.trusted.DEFAULT_URL"
                 android:value="https://doriansucfayant-gif.github.io/novia-planning/" />
+            <meta-data android:name="android.support.customtabs.trusted.STATUS_BAR_COLOR" android:resource="@color/lagon" />
+            <meta-data android:name="android.support.customtabs.trusted.NAVIGATION_BAR_COLOR" android:resource="@color/lagon" />
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
