@@ -121,6 +121,8 @@
   .raccourci + .raccourci { margin-top: 14px; }
   #raccourci-nuit strong { flex: none; font-size: 26px; font-weight: 700; letter-spacing: -.03em; color: var(--vert); font-variant-numeric: tabular-nums; }
 
+  .confidentialite { display: block; width: max-content; margin: 10px auto 0; padding: 14px; font-size: 13px; color: var(--gris); text-decoration: underline; }
+
   /* Barre des parties (toujours visible) */
   .barre { position: fixed; left: 82px; right: 12px; bottom: calc(env(safe-area-inset-bottom) + 18px); z-index: 5; display: flex; padding: 4px; border-radius: 31px; max-width: 520px; }
   .barre a { flex: 1; min-width: 0; min-height: 54px; border-radius: 27px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
@@ -132,8 +134,12 @@
   .maison.actif { box-shadow: var(--relief), 0 0 0 3px rgba(10,112,105,.35); }
 
   /* Interface d'une partie */
+  #app { position: absolute; inset: 0; }
+  #app.dessous { pointer-events: none; }
   #frames { position: absolute; inset: 0; bottom: calc(env(safe-area-inset-bottom) + 96px); }
-  #frames iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; background: #fff; border-radius: 0 0 28px 28px; }
+  #frames iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; background: var(--fond); border-radius: 0 0 28px 28px; }
+  /* Une partie Apps Script cachée reste dessinée, invisible : avec display:none, le navigateur ne la dessinait qu'à l'ouverture (écran blanc) */
+  #frames iframe.dessous { opacity: .001; pointer-events: none; }
 
   /* Carte du Cerveau : tout l'écran passe au noir, la barre devient du verre fumé */
   html.nuit, html.nuit body { background: #05040A; }
@@ -280,11 +286,12 @@
         <span><b>Les agents en action</b><small>Ce que font nos IA, en direct</small></span>
         <span class="fleche" aria-hidden="true">›</span>
       </a>
+      <a class="confidentialite" href="confidentialite.html">Confidentialité</a>
     </div></div>
   </div>
 
   <!-- INTERFACE D'UNE PARTIE (Planning, Réunions, Prospection, Radar IA, Statistiques, Nuit de l'IA, Agents ou Carte du Cerveau) -->
-  <div id="app" class="view" hidden>
+  <div id="app" class="view dessous">
     <div id="frames"></div>
   </div>
 
@@ -387,13 +394,21 @@ function creerPartie(key, requete) {
   const frame = document.createElement('iframe');
   frame.title = 'NovIA ' + APPS[key].title;
   frame.src = APPS[key].url + (requete || '');
-  frame.hidden = true;
   const attente = document.createElement('div');
   attente.className = 'attente';
   attente.hidden = true;
   attente.innerHTML = '<span class="lion grand"></span>Chargement…';
   document.getElementById('frames').append(frame, attente);
   frames[key] = frame;
+  montrer(key, false);
+}
+// Affiche ou cache une partie. Les pages du dépôt sont vraiment retirées (la 3D s'arrête) ; les Apps Script restent dessinées dessous.
+function montrer(key, visible) {
+  const frame = frames[key];
+  frame.hidden = !visible && !APPS[key].url.startsWith('https://script.google.com/');
+  frame.classList.toggle('dessous', !visible);
+  frame.inert = !visible;
+  if (frame.nextElementSibling?.classList.contains('attente')) frame.nextElementSibling.hidden = !visible;
 }
 // Message « prêt » envoyé par une partie : depuis la page elle-même (parties du dépôt)
 // ou depuis la page intérieure d'un Apps Script (2 cadres imbriqués dans notre iframe) : on remonte les fenêtres parentes
@@ -420,13 +435,13 @@ function route() {
   const grandir = app && depuisAccueil && document.readyState === 'complete';
   depuisAccueil = !app;
   document.getElementById('home').hidden = !!app;
-  document.getElementById('app').hidden = !app;
+  document.getElementById('app').classList.toggle('dessous', !app);
   afficherVote();
   document.querySelectorAll('.barre a').forEach(a => a.classList.toggle('actif', a.dataset.cle === key));
   document.getElementById('maison').classList.toggle('actif', !app);
   document.documentElement.classList.toggle('nuit', key === 'cerveau');
   document.querySelector('meta[name=theme-color]').content = key === 'cerveau' ? '#05040A' : '#DCEFEA';
-  if (!app) return;
+  if (!app) { Object.keys(frames).forEach(k => montrer(k, false)); return; }
   const vote = voteDemande(key, page, id);
   const requete = vote ? '?vote=' + encodeURIComponent(vote) : (startQuery[key] || '');
   if (!frames[key]) creerPartie(key, requete);
@@ -434,10 +449,7 @@ function route() {
     frames[key].src = app.url + requete; // déjà ouverte : recharge sur le vote demandé
   }
   if (vote) history.replaceState(null, '', '#' + key); // le même lien pourra rouvrir le vote
-  Object.keys(frames).forEach(k => {
-    frames[k].hidden = k !== key;
-    if (frames[k].nextElementSibling?.classList.contains('attente')) frames[k].nextElementSibling.hidden = k !== key;
-  });
+  Object.keys(frames).forEach(k => montrer(k, k === key));
   if (grandir) rejouer(document.getElementById('frames'), 'grandit');
 }
 window.addEventListener('hashchange', route);
@@ -800,7 +812,7 @@ document.addEventListener('visibilitychange', () => {
   if (Date.now() - accueilLe > 5 * 60000) actualiserAccueil();
   if (!cacheeLe || Date.now() - cacheeLe < 3600e3) return;
   const lendemain = new Date(cacheeLe).toDateString() !== new Date().toDateString();
-  Object.keys(frames).filter(k => frames[k].hidden || lendemain).forEach(k => {
+  Object.keys(frames).filter(k => frames[k].inert || lendemain).forEach(k => {
     if (frames[k].nextElementSibling?.classList.contains('attente')) frames[k].nextElementSibling.remove();
     frames[k].remove();
     delete frames[k];
