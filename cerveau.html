@@ -160,7 +160,9 @@ function boucle(now){requestAnimationFrame(boucle);if(anim)anim(now);matPts.unif
 requestAnimationFrame(boucle);
 setTimeout(()=>document.getElementById("aide").style.opacity=0,6000);
 }
-fetch(SOURCE).then(r=>{if(!r.ok)throw new Error("HTTP "+r.status);return r.json()}).then(demarrer).catch(e=>{document.getElementById("aide").textContent="Carte indisponible pour le moment ("+e.message+").";console.error(e)}).finally(()=>{if(parent!==window)parent.postMessage({novia:"pret"},"*")}); // dans l'appli : la coquille retire le lion
+// Sans réseau, le navigateur donne un message technique en anglais (« Failed to fetch », « Load failed »…).
+const enClair = e => (/fetch|load failed|network/i.test(e.message) ? 'pas de connexion, ou le service ne répond pas. Réessaie dans un instant.' : e.message);
+fetch(SOURCE).then(r=>{if(!r.ok)throw new Error("HTTP "+r.status);return r.json()}).then(demarrer).catch(e=>{document.getElementById("aide").textContent="Carte indisponible : "+enClair(e);console.error(e)}).finally(()=>{if(parent!==window)parent.postMessage({novia:"pret"},"*")}); // dans l'appli : la coquille retire le lion
 
 </script>
 </body>

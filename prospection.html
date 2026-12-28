@@ -328,6 +328,8 @@ function afficherGarde() {
   pret();
 }
 
+// Sans réseau, le navigateur donne un message technique en anglais (« Failed to fetch », « Load failed »…).
+const enClair = e => (/fetch|load failed|network/i.test(e.message) ? 'pas de connexion, ou le service ne répond pas. Réessaie dans un instant.' : e.message);
 async function charger() {
   const bouton = document.getElementById('actualiser');
   bouton.disabled = true;
@@ -344,7 +346,7 @@ async function charger() {
     document.getElementById('chargement').hidden = true;
     const zone = document.getElementById('erreur');
     zone.hidden = false;
-    zone.textContent = 'Impossible de charger les chiffres : ' + e.message;
+    zone.textContent = 'Impossible de charger les chiffres : ' + enClair(e);
     document.getElementById('maj').textContent = '';
   } finally {
     bouton.disabled = false;
