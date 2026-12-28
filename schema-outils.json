@@ -1,0 +1,23 @@
+{
+  "_aide": "Chaque outil du schéma NovIA et les contrôles du Gardien qui le surveillent (expression régulière sur le nom du contrôle), ou « hors » avec la raison. Le Gardien relit ce fichier chaque heure (Exercice.gs) et signale un outil présent d'un seul côté. Nouvel outil : une ligne ici ET une bulle dans le schéma.",
+  "appli": { "nom": "Appli membres", "controles": "^Appli novia-planning|^Accueil appli|^Page des membres|^Notifications|^Carte du Cerveau \\(appli\\)" },
+  "agenda": { "nom": "Agenda partagé", "controles": "^Planning|^Rappels Événements|source agenda" },
+  "planif": { "nom": "Planificateur de réunions", "controles": "^Planificateur" },
+  "reseaux": { "nom": "Réseaux sociaux", "controles": "connexion Instagram" },
+  "stats": { "nom": "Stats pôle Com", "controles": "^Muse : (stats|récap)|stats Instagram|^Appli : statistiques|source (tiktok|instagram)" },
+  "reels": { "nom": "Agent réels", "controles": "^Agent réel" },
+  "radar": { "nom": "Radar IA", "controles": "^Radar : |^Page du Radar|Hot list|source veille" },
+  "canva": { "nom": "Revue Canva", "controles": "^Revue Canva" },
+  "gardien": { "nom": "Gardien", "controles": "^Gardien : |^Muse : alertes|^Schéma" },
+  "crs": { "nom": "Comptes rendus", "controles": "comptes rendus|dates des CR|source cr$" },
+  "nuit": { "nom": "Nuit de l'IA", "controles": "Nuit|source documents" },
+  "echeances": { "nom": "Rappels d'échéances", "controles": "rappels d'échéances" },
+  "partenaires": { "nom": "Partenaires", "hors": "ce sont des entreprises, pas un outil" },
+  "prosp": { "nom": "Agent prospection", "controles": "[Pp]rospection" },
+  "pepites": { "nom": "Radar Instagram", "controles": ": Radar Instagram" },
+  "questions": { "nom": "Questions du Cerveau", "controles": "source complements" },
+  "archipel": { "nom": "Agents en action", "controles": "^Agents en action" },
+  "tips": { "nom": "Les tips IA", "controles": "^Tips IA" },
+  "prompts": { "nom": "Bibliothèque de prompts", "hors": "pas encore en ligne" },
+  "cerveau": { "nom": "Cerveau NovIA", "controles": "Cerveau" }
+}
