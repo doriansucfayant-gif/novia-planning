@@ -1,0 +1,360 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#DCEFEA">
+<title>Compléter le Cerveau · NovIA</title>
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;650;700&display=swap" rel="stylesheet">
+<style>
+  /* Style « Lagon » : mêmes bulles de verre que l'accueil de l'appli (index.html) */
+  :root { --fond: #DCEFEA; --encre: #151821; --gris: #5C6273; --gris-fonce: #3A4050; --vert: #0A7069; --verre: rgba(255,255,255,.42);
+          --relief: inset 0 1px 1px rgba(255,255,255,.95), inset 0 -1px 1px rgba(0,0,0,.05), inset 0 0 0 1px rgba(255,255,255,.5), 0 10px 28px rgba(40,50,80,.12); }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  [hidden] { display: none !important; }
+  html { background: var(--fond); }
+  body { margin: 0; padding: calc(env(safe-area-inset-top) + 40px) 14px 40px; color: var(--encre); font-family: 'Figtree', Arial, sans-serif; }
+  button { font-family: inherit; }
+  main { position: relative; max-width: 560px; margin: 0 auto; }
+  h1 { margin: 0 0 0 6px; font-size: 34px; font-weight: 700; letter-spacing: -.02em; }
+  .taches { position: fixed; inset: -40px; filter: blur(30px); pointer-events: none;
+            background: radial-gradient(circle at 85% 8%, #FFE0A8 0 90px, transparent 200px),
+                        radial-gradient(circle at 5% 45%, #BEE3F5 0 110px, transparent 230px),
+                        radial-gradient(circle at 90% 85%, #B9EAD6 0 90px, transparent 210px); }
+  .verre { background: var(--verre); -webkit-backdrop-filter: blur(18px) saturate(180%); backdrop-filter: blur(18px) saturate(180%); box-shadow: var(--relief); }
+  .bouton { flex: none; min-height: 46px; padding: 0 22px; border-radius: 23px; background: var(--vert); color: #fff; display: grid; place-items: center;
+            font-weight: 650; font-size: 15px; border: 0; cursor: pointer; box-shadow: inset 0 1px 1px rgba(255,255,255,.5), 0 8px 18px rgba(10,112,105,.3); }
+  .voile { position: fixed; inset: 0; z-index: 10; background: rgba(21,24,33,.35); display: flex; align-items: flex-end; justify-content: center; }
+  .feuille { width: 100%; max-width: 560px; border-radius: 30px 30px 0 0; padding: 24px 20px calc(24px + env(safe-area-inset-bottom));
+             background: rgba(240,249,246,.86); -webkit-backdrop-filter: blur(24px) saturate(180%); backdrop-filter: blur(24px) saturate(180%); box-shadow: var(--relief); }
+  .feuille h2 { margin: 0 0 6px; font-size: 24px; font-weight: 700; letter-spacing: -.02em; }
+  .feuille .intro { margin: 0 0 18px; color: var(--gris); font-size: 15px; line-height: 1.4; }
+  .feuille .bouton { width: 100%; margin-bottom: 10px; }
+  .feuille .secondaire { width: 100%; min-height: 46px; border-radius: 23px; border: 0; background: rgba(255,255,255,.7); font-size: 15px; font-weight: 600; color: var(--encre); cursor: pointer; }
+
+  
+  /* Cartes : une question devant, la réponse au dos */
+  body { overflow-x: hidden; }
+  button:focus-visible, input:focus-visible, textarea:focus-visible { outline: 3px solid var(--vert); outline-offset: 2px; }
+  .reste { margin: 6px 0 22px 6px; font-size: 15px; line-height: 1.4; color: var(--gris-fonce); }
+  .paquet { position: relative; display: grid; perspective: 1400px; margin: 0 4px 34px; }
+  .paquet > * { grid-area: 1 / 1; }
+  .dessous-carte { border-radius: 32px; background: rgba(255,255,255,.55); box-shadow: 0 8px 22px rgba(40,50,80,.08); transition: transform .3s cubic-bezier(.2,.8,.2,1); }
+  .dessous-carte.un { transform: translateY(12px) scale(.955); }
+  .dessous-carte.deux { transform: translateY(24px) scale(.91); background: rgba(255,255,255,.35); }
+  .question { position: relative; display: grid; min-height: clamp(250px, calc(100dvh - 285px), 390px); transform-style: preserve-3d; touch-action: pan-y; cursor: grab; user-select: none; -webkit-user-select: none; }
+  .question.pose { transition: transform .45s cubic-bezier(.3,1.35,.5,1); }
+  .question.part { transition: transform .26s ease-in, opacity .26s ease-in; opacity: 0; }
+  .question.tournee { cursor: default; touch-action: auto; user-select: auto; -webkit-user-select: auto; }
+  .face { grid-area: 1 / 1; display: flex; flex-direction: column; padding: 24px 22px 22px; border-radius: 32px; background: #FBFEFD; box-shadow: inset 0 0 0 1px rgba(255,255,255,.9), 0 14px 34px rgba(40,50,80,.14); -webkit-backface-visibility: hidden; backface-visibility: hidden; }
+  .dos { transform: rotateY(180deg); }
+  .question:not(.tournee) .dos { position: absolute; inset: 0; overflow: hidden; } /* le dos, plus haut, ne grandit pas la carte tant qu'on lit la question */
+  .haut-carte { display: flex; justify-content: space-between; align-items: baseline; gap: 14px; font-size: 14px; color: var(--gris); }
+  .haut-carte b { font-weight: 650; color: var(--vert); }
+  .haut-carte span { flex: none; font-variant-numeric: tabular-nums; }
+  .texte-question { margin: 18px 0 0; font-size: 26px; font-weight: 700; line-height: 1.18; letter-spacing: -.02em; text-wrap: pretty; }
+  .texte-question.long { font-size: 21px; line-height: 1.24; }
+  .connu { margin: 18px 0 0; font-size: 15px; line-height: 1.45; color: var(--gris-fonce); }
+  .connu b { font-weight: 650; color: var(--encre); }
+  .bas-carte { margin-top: auto; padding-top: 22px; font-size: 14px; line-height: 1.4; color: var(--gris); }
+  .bas-carte b { font-weight: 650; color: var(--encre); }
+  .dos .rappel { margin: 0 0 14px; font-size: 16px; font-weight: 650; line-height: 1.3; }
+  .champ { display: block; margin-bottom: 12px; font-size: 14px; font-weight: 600; color: var(--gris-fonce); }
+  .champ input, .champ textarea { display: block; width: 100%; min-height: 48px; margin-top: 6px; padding: 12px 16px; border: 1px solid rgba(21,24,33,.22); border-radius: 18px; background: #fff; color: var(--encre); font: 500 16px/1.4 Figtree, Arial, sans-serif; }
+  .champ textarea { min-height: 116px; resize: none; }
+  .dos .actions { display: flex; gap: 10px; margin-top: auto; }
+  .dos .bouton { flex: 1; }
+  .bouton:disabled { opacity: .55; cursor: default; }
+  .simple { min-height: 46px; padding: 0 18px; border: 0; border-radius: 23px; background: rgba(21,24,33,.07); font-size: 15px; font-weight: 600; color: var(--encre); cursor: pointer; }
+  .commandes { display: flex; justify-content: center; align-items: center; gap: 12px; }
+  .commandes .rond { flex: none; width: 54px; height: 54px; display: grid; place-items: center; border: 0; border-radius: 50%; color: var(--encre); cursor: pointer; }
+  .commandes .rond:disabled { opacity: .35; cursor: default; }
+  .commandes .bouton { min-height: 54px; padding: 0 30px; border-radius: 27px; font-size: 16px; }
+  .aide { margin: 16px 0 0; text-align: center; font-size: 14px; color: var(--gris-fonce); }
+  .fin { padding: 26px 22px; border-radius: 32px; }
+  .fin h2 { margin: 0 0 8px; font-size: 26px; font-weight: 700; letter-spacing: -.02em; line-height: 1.15; }
+  .fin p { margin: 0 0 18px; font-size: 16px; line-height: 1.45; color: var(--gris-fonce); }
+  .message { margin: 0 0 14px; padding: 12px 16px; border-radius: 20px; background: #FBE3DF; color: #8A2323; font-size: 14px; line-height: 1.4; }
+  .merci { position: fixed; left: 14px; right: 14px; top: calc(env(safe-area-inset-top) + 14px); z-index: 5; max-width: 420px; margin: 0 auto; padding: 14px 20px; border-radius: 24px; background: var(--vert); color: #fff; font-size: 15px; font-weight: 600; line-height: 1.35; text-align: center; box-shadow: 0 10px 26px rgba(10,112,105,.35); animation: monte .4s cubic-bezier(.3,1.4,.5,1); }
+  @keyframes monte { from { transform: translateY(20px); opacity: 0; } }
+  @media (prefers-reduced-motion: reduce) { .question.pose, .question.part, .dessous-carte { transition: none; } .merci { animation: none; } }
+</style>
+</head>
+<body>
+<div class="taches" aria-hidden="true"></div>
+<main>
+  <h1>Compléter le Cerveau</h1>
+  <p class="reste" id="reste"></p>
+  <p class="message" id="message" role="alert" hidden></p>
+
+  <section class="fin verre" id="entree" hidden>
+    <h2>Tu connais peut-être la réponse</h2>
+    <p>Le Cerveau est la mémoire de l'asso, et il lui manque des infos. Une carte, une question : tu réponds si tu sais, sinon tu passes à la suivante.</p>
+    <button class="bouton" type="button" id="commencer">Voir les questions</button>
+  </section>
+
+  <div id="jeu" hidden>
+    <div class="paquet">
+      <div class="dessous-carte deux" id="deux" aria-hidden="true"></div>
+      <div class="dessous-carte un" id="un" aria-hidden="true"></div>
+      <article class="question" id="carte">
+        <div class="face" id="devant" aria-live="polite">
+          <div class="haut-carte"><b id="sujet"></b><span id="rang"></span></div>
+          <p class="texte-question" id="question"></p>
+          <p class="connu" id="connu"></p>
+          <div class="bas-carte" id="bas"></div>
+        </div>
+        <form class="face dos" id="dos" inert>
+          <p class="rappel" id="rappel"></p>
+          <label class="champ">Ta réponse<textarea id="reponse" maxlength="600" required placeholder="Écris, ou dicte avec le micro de ton clavier"></textarea></label>
+          <label class="champ">Ton prénom<input id="prenom" maxlength="30" required autocomplete="given-name"></label>
+          <div class="actions"><button class="simple" type="button" id="retour">Retour</button><button class="bouton" type="submit" id="ajouter">Ajouter</button></div>
+        </form>
+      </article>
+    </div>
+    <div class="commandes" id="commandes">
+      <button class="rond verre" type="button" id="precedente" aria-label="Carte précédente"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
+      <button class="bouton" type="button" id="je-sais">Je sais</button>
+      <button class="rond verre" type="button" id="suivante" aria-label="Passer à la carte suivante"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
+    </div>
+    <p class="aide" id="aide">Tu ne sais pas ? Glisse la carte pour voir la suivante.</p>
+  </div>
+
+  <section class="fin verre" id="fin" hidden>
+    <h2 id="fin-titre"></h2>
+    <p id="fin-texte"></p>
+    <button class="bouton" type="button" id="recommencer">Revoir les cartes passées</button>
+  </section>
+</main>
+<div class="merci" id="merci" role="status" hidden></div>
+
+<div id="f-code" class="voile" hidden><form class="feuille" role="dialog" aria-modal="true" aria-labelledby="t-code">
+  <h2 id="t-code">Code responsable</h2>
+  <p class="intro">Le même que pour le Planning. Il est demandé une seule fois tant que l'appli reste ouverte.</p>
+  <label class="champ">Code<input id="code" type="password" inputmode="numeric" autocomplete="off" required></label>
+  <button class="bouton" type="submit" id="valider">Valider</button><button class="secondaire" type="button" id="annuler">Annuler</button>
+</form></div>
+
+<script>
+// Données : Apps Script « NovIA Planning », fichier Questions.gs. Sans le code responsable, il ne donne que le nombre de questions.
+const URL_API = 'https://script.google.com/macros/s/AKfycbxvk1QKBorFkdrSgwAZeI6Jh5fc8RQ0FTMzqqUEOYwR3-uaRHlUiflC8tF6qeG8_oZv/exec';
+const $ = id => document.getElementById(id);
+const pret = () => { if (parent !== window) parent.postMessage({ novia: 'pret' }, '*'); }; // retire le lion de l'appli
+// Sans réseau, le navigateur donne un message technique en anglais (« Failed to fetch », « Load failed »…).
+const enClair = e => (/fetch|load failed|network/i.test(e.message) ? 'pas de connexion, ou le service ne répond pas. Réessaie dans un instant.' : e.message);
+const montrerErreur = texte => { $('message').textContent = texte; $('message').hidden = !texte; };
+
+const garder = (cle, valeur) => { try { localStorage.setItem(cle, valeur); } catch (e) { /* stockage indisponible */ } };
+const garde = cle => { try { return localStorage.getItem(cle) || ''; } catch (e) { return ''; } };
+
+let code = ''; // gardé en mémoire tant que la page est ouverte, jamais enregistré sur l'appareil
+let cartes = [], place = 0; // place = carte affichée ; égale à cartes.length quand tout est passé
+let brouillons = {}; // réponses commencées, par question
+let occupe = false;
+
+function afficherReste(n) {
+  $('reste').textContent = n === 0 ? 'Aucune question en attente.' : n + (n > 1 ? ' questions attendent' : ' question attend') + ' une réponse.';
+}
+
+/* ---------- Échanges avec le script ---------- */
+
+// Texte simple : le navigateur envoie la requête directement à Apps Script. Le code est dans le corps, jamais dans l'adresse.
+async function envoyer(action) {
+  const r = await fetch(URL_API, { method: 'POST', body: JSON.stringify({ ...action, code }) });
+  if (!r.ok) throw new Error('le script a répondu ' + r.status);
+  const d = await r.json();
+  if (d.erreur) throw new Error(d.erreur);
+  return d.questions;
+}
+
+async function compter() {
+  try {
+    const r = await fetch(URL_API + '?format=questions', { cache: 'no-store' });
+    if (!r.ok) throw new Error('le script a répondu ' + r.status);
+    const { reste } = await r.json();
+    if (!code) { afficherReste(reste); $('entree').hidden = !reste; }
+  } catch (e) {
+    console.error(e);
+    montrerErreur('Impossible de charger les questions : ' + enClair(e));
+    $('entree').hidden = false; // réessayer reste possible
+  }
+  pret();
+}
+
+/* ---------- Code responsable ---------- */
+
+const fermerCode = () => { $('f-code').hidden = true; $('commencer').focus(); };
+$('commencer').addEventListener('click', () => { $('code').value = ''; $('f-code').hidden = false; $('code').focus(); });
+$('annuler').addEventListener('click', fermerCode);
+$('f-code').addEventListener('click', e => { if (e.target === $('f-code')) fermerCode(); });
+$('f-code').querySelector('form').addEventListener('submit', async e => {
+  e.preventDefault();
+  code = $('code').value.trim();
+  $('valider').disabled = true;
+  $('valider').textContent = 'Ouverture…';
+  montrerErreur('');
+  try {
+    const questions = await envoyer({ action: 'questions' });
+    $('entree').hidden = true;
+    recevoir(questions);
+  } catch (err) {
+    code = '';
+    montrerErreur(enClair(err));
+  }
+  $('valider').disabled = false;
+  $('valider').textContent = 'Valider';
+  $('f-code').hidden = true;
+});
+
+/* ---------- Paquet de cartes ---------- */
+
+// D'abord les questions posées à la personne (son prénom est gardé sur l'appareil), puis l'ordre du tableau ; à la fin, celles déjà passées
+function recevoir(questions) {
+  const prenom = garde('questionsPrenom').toLowerCase();
+  const passees = JSON.parse(garde('questionsPassees') || '[]');
+  const rang = q => (passees.includes(q.question) ? 2 : 0) + (prenom && q.qui.toLowerCase().includes(prenom) ? 0 : 1);
+  cartes = questions.map(q => ({ ...q, passee: passees.includes(q.question) })).sort((a, b) => rang(a) - rang(b));
+  garder('questionsPassees', JSON.stringify(cartes.filter(q => q.passee).map(q => q.question))); // oublie celles qui ont une réponse
+  place = 0;
+  afficher();
+}
+
+function afficher() {
+  const q = cartes[place], reste = cartes.length - place;
+  afficherReste(cartes.length);
+  $('jeu').hidden = !q;
+  $('fin').hidden = !!q;
+  if (!q) {
+    $('fin-titre').textContent = cartes.length ? 'Tu as vu toutes les cartes' : 'Le Cerveau a toutes ses réponses';
+    $('fin-texte').textContent = cartes.length ? 'Celles que tu as passées restent là pour les autres.' : 'De nouvelles questions arrivent en général le dimanche.';
+    $('recommencer').hidden = !cartes.length;
+    return;
+  }
+  $('sujet').textContent = q.sujet;
+  $('rang').textContent = (place + 1) + ' sur ' + cartes.length;
+  $('question').textContent = q.question;
+  $('question').classList.toggle('long', q.question.length > 95);
+  const connu = /^rien de confirmé\.?$/i.test(q.connu.trim()) ? '' : q.connu;
+  $('connu').innerHTML = connu ? '<b>On sait déjà :</b> <span></span>' : '';
+  if (connu) $('connu').lastElementChild.textContent = connu;
+  $('bas').innerHTML = 'À savoir auprès de <b></b><br><span></span>';
+  $('bas').querySelector('b').textContent = q.qui;
+  $('bas').querySelector('span').textContent = /^quand tu/i.test(q.quand) ? 'Pas urgent' : q.quand;
+  $('rappel').textContent = q.question;
+  $('reponse').value = brouillons[q.question] || '';
+  $('prenom').value = garde('questionsPrenom');
+  $('un').hidden = reste < 2;
+  $('deux').hidden = reste < 3;
+  $('precedente').disabled = place === 0;
+  tourner(false, false);
+}
+
+let tournee = false;
+function placer(x, anime) {
+  $('carte').classList.toggle('pose', anime);
+  $('carte').style.transform = tournee ? 'rotateY(180deg)' : x ? `translateX(${x}px) rotate(${x / 22}deg)` : '';
+}
+function tourner(oui, anime = true) {
+  tournee = oui;
+  $('carte').classList.remove('part');
+  $('carte').classList.toggle('tournee', oui);
+  $('devant').inert = oui;
+  $('dos').inert = !oui;
+  $('commandes').hidden = $('aide').hidden = oui;
+  placer(0, anime);
+  if (oui) $('reponse').focus({ preventScroll: true });
+}
+
+// La carte part sur le côté, puis la suivante apparaît
+const calme = matchMedia('(prefers-reduced-motion: reduce)');
+async function partir(sens) {
+  occupe = true;
+  $('carte').classList.remove('pose');
+  void $('carte').offsetWidth;
+  $('carte').classList.add('part');
+  $('carte').style.transform = `translateX(${sens * 120}%) rotate(${sens * 16}deg)`;
+  await new Promise(ok => setTimeout(ok, calme.matches ? 0 : 260));
+  occupe = false;
+}
+async function passer(sens) {
+  if (occupe || tournee || !cartes[place]) return;
+  const q = cartes[place];
+  if (!q.passee) {
+    q.passee = true;
+    garder('questionsPassees', JSON.stringify(cartes.filter(c => c.passee).map(c => c.question)));
+  }
+  await partir(sens);
+  place++;
+  afficher();
+}
+function revenir() {
+  if (occupe || tournee || !place) return;
+  place--;
+  afficher();
+}
+
+// Glisser au doigt ou à la souris
+let depart = null;
+$('carte').addEventListener('pointerdown', e => {
+  if (occupe || tournee || !e.isPrimary || e.button) return;
+  depart = { x: e.clientX, t: Date.now() };
+  $('carte').setPointerCapture(e.pointerId);
+});
+$('carte').addEventListener('pointermove', e => { if (depart) placer(e.clientX - depart.x, false); });
+$('carte').addEventListener('pointerup', e => {
+  if (!depart) return;
+  const dx = e.clientX - depart.x, vite = Math.abs(dx) / Math.max(1, Date.now() - depart.t) > .5;
+  depart = null;
+  if (Math.abs(dx) > 90 || (vite && Math.abs(dx) > 30)) passer(Math.sign(dx)); else placer(0, true);
+});
+$('carte').addEventListener('pointercancel', () => { depart = null; if (!tournee) placer(0, true); });
+
+$('suivante').addEventListener('click', () => passer(-1));
+$('precedente').addEventListener('click', revenir);
+$('je-sais').addEventListener('click', () => { if (!occupe) tourner(true); });
+$('retour').addEventListener('click', () => { tourner(false); $('je-sais').focus(); });
+$('recommencer').addEventListener('click', () => { place = 0; afficher(); });
+$('reponse').addEventListener('input', () => { brouillons[cartes[place].question] = $('reponse').value; });
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape') { if (!$('f-code').hidden) fermerCode(); else if (tournee && !occupe) $('retour').click(); return; }
+  if ($('jeu').hidden || tournee) return;
+  if (e.key === 'ArrowRight') passer(-1);
+  if (e.key === 'ArrowLeft') revenir();
+});
+
+/* ---------- Réponse ---------- */
+
+let finMerci = 0;
+$('dos').addEventListener('submit', async e => {
+  e.preventDefault();
+  if (occupe) return;
+  const q = cartes[place], reponse = $('reponse').value.trim(), prenom = $('prenom').value.trim();
+  if (!reponse || !prenom) return;
+  garder('questionsPrenom', prenom);
+  occupe = true;
+  $('ajouter').disabled = $('retour').disabled = true;
+  $('ajouter').textContent = 'Envoi…';
+  montrerErreur('');
+  try {
+    await envoyer({ action: 'repondre', question: q.question, reponse, prenom });
+    delete brouillons[q.question];
+    cartes.splice(place, 1);
+    $('merci').textContent = 'Merci ' + prenom + ' ! Ta réponse part dans le Cerveau.';
+    $('merci').hidden = false;
+    clearTimeout(finMerci);
+    finMerci = setTimeout(() => { $('merci').hidden = true; }, 4000);
+    afficher();
+  } catch (err) {
+    console.error(err);
+    montrerErreur('Pas enregistré : ' + enClair(err)); // le texte reste sur la carte, pour réessayer
+    $('message').scrollIntoView({ block: 'center' });
+  }
+  occupe = false;
+  $('ajouter').disabled = $('retour').disabled = false;
+  $('ajouter').textContent = 'Ajouter';
+});
+
+compter();
+</script>
+</body>
+</html>

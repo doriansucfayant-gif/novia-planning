@@ -15,7 +15,7 @@
   "partenaires": { "nom": "Partenaires", "hors": "ce sont des entreprises, pas un outil" },
   "prosp": { "nom": "Agent prospection", "controles": "[Pp]rospection" },
   "pepites": { "nom": "Radar Instagram", "controles": ": Radar Instagram" },
-  "questions": { "nom": "Questions du Cerveau", "controles": "source complements" },
+  "questions": { "nom": "Questions du Cerveau", "controles": "source complements|Compléter le Cerveau" },
   "archipel": { "nom": "Agents en action", "controles": "^Agents en action" },
   "tips": { "nom": "Les tips IA", "controles": "^Tips IA" },
   "prompts": { "nom": "Bibliothèque de prompts", "hors": "pas encore en ligne" },
