@@ -157,6 +157,8 @@ let donnees = null;
 
 /* ---------- Échanges avec le script ---------- */
 
+// Sans réseau, le navigateur donne un message technique en anglais (« Failed to fetch », « Load failed »…).
+const enClair = e => (/fetch|load failed|network/i.test(e.message) ? 'pas de connexion, ou le service ne répond pas. Réessaie dans un instant.' : e.message);
 function recevoir(d) {
   if (d.erreur) throw new Error(d.erreur);
   donnees = d;
@@ -176,7 +178,7 @@ async function lire() {
     if (!enAttente) recevoir(d); // une modification en cours renverra des données plus récentes
   } catch (e) {
     console.error(e);
-    montrerErreur('Impossible de charger les dernières données : ' + e.message + (donnees ? ' Voici la dernière version gardée.' : ''));
+    montrerErreur('Impossible de charger les dernières données : ' + enClair(e) + (donnees ? ' Voici la dernière version gardée.' : ''));
   }
   pret();
 }
@@ -215,7 +217,7 @@ async function envoyer(action) {
   } catch (e) {
     enAttente--;
     if (/code|essais/i.test(e.message)) code = '';
-    montrerErreur('Pas enregistré. ' + e.message);
+    montrerErreur('Pas enregistré : ' + enClair(e));
     return false;
   }
 }

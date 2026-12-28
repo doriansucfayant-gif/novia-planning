@@ -589,6 +589,8 @@ function dans(date) {
   return minutes < 60 ? 'dans\u00a0' + Math.max(minutes, 1) + '\u00a0min' : 'dans\u00a0' + Math.round(minutes / 60) + '\u00a0h';
 }
 
+// Sans réseau, le navigateur donne un message technique en anglais (« Failed to fetch », « Load failed »…).
+const enClair = e => (/fetch|load failed|network/i.test(e.message) ? 'pas de connexion, ou le service ne répond pas. Réessaie dans un instant.' : e.message);
 async function chargerAccueil(cle, url, afficher, idCorps) {
   try {
     const garde = localStorage.getItem(cle);
@@ -604,7 +606,7 @@ async function chargerAccueil(cle, url, afficher, idCorps) {
   } catch (erreur) {
     console.error(cle, erreur);
     const corps = document.getElementById(idCorps);
-    if (corps.querySelector('.chargement')) corps.innerHTML = '<p class="erreur">Impossible de charger : ' + echapper(erreur.message) + '</p>';
+    if (corps.querySelector('.chargement')) corps.innerHTML = '<p class="erreur">Impossible de charger : ' + echapper(enClair(erreur)) + '</p>';
   }
 }
 
